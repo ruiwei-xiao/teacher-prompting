@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { revertToConfigVersion } from "@/lib/app-config-versions/store";
 import type { ConfigVersionRecord } from "@/lib/app-config-versions/types";
-import { getAppById } from "@/lib/app-store/store";
+import { getAppForEditor } from "@/lib/app-sharing/access";
 import type { AppConfig, PromptBuilderState } from "@/lib/app-store/types";
 
 type PublicConfigVersion = {
@@ -53,7 +53,7 @@ async function requireOwnerApp(appId: string): Promise<OwnerGate> {
     };
   }
 
-  const app = await getAppById(appId, userId);
+  const app = (await getAppForEditor(appId, session?.user))?.app ?? null;
   if (!app) {
     return {
       ok: false,

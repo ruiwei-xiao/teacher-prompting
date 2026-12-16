@@ -12,6 +12,7 @@ import {
 import type { RefObject } from 'react';
 import { useParams } from 'next/navigation';
 import type { PromptBuilderState } from '@/lib/app-store/types';
+import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
 import {
   readLegacyBuilderState,
   readStoredPrompt,
@@ -386,6 +387,31 @@ export default function InstructionDoc({
   const persistedPromptRef = useRef<string | null>(null);
   const promptEpochRef = useRef(0);
   const appliedExternalRevisionRef = useRef<number | null>(null);
+  const [sharing, setSharing] = useState<{ shared: boolean; live: boolean }>({
+    shared: false,
+    live: false,
+  });
+  const [serverPromptSnapshot, setServerPromptSnapshot] = useState<string | null>(null);
+  const remoteTextRef = useRef<string | null>(null);
+  const handleRemoteText = useCallback(
+    (text: string) => {
+      remoteTextRef.current = text;
+      valueRef.current = text;
+      setValue(text);
+      setDiffPreviewLines([]);
+      setDiffSummary('');
+      savePromptText(text, appId);
+    },
+    [appId]
+  );
+  const livePrompt = useLivePrompt({
+    appId,
+    enabled: sharing.live && hydrated && !readOnly,
+    value,
+    serverPrompt: serverPromptSnapshot,
+    textareaRef,
+    onRemoteText: handleRemoteText,
+  });
 
   useEffect(() => {
     onOwnerPatchSettledRef.current = onOwnerPatchSettled;
@@ -504,7 +530,7 @@ export default function InstructionDoc({
         !!storedStripped &&
         (isDefaultInstructionPrompt(storedPrompt) ||
           isDefaultInstructionPrompt(storedStripped));
-      const useStoredPrompt = Boolean(storedStripped && !storedIsOnlyDefaultTemplate);
+      let useStoredPrompt = Boolean(storedStripped && !storedIsOnlyDefaultTemplate);
 
       let serverPrompt: string | null = null;
       let serverFallback = '';
@@ -522,6 +548,13 @@ export default function InstructionDoc({
               '';
             if (body.app.builderState && typeof body.app.builderState === 'object') {
               serverBuilder = body.app.builderState as PromptBuilderState;
+            }
+            const sharedInfo = body.sharing as { shared?: boolean; live?: boolean } | undefined;
+            if (sharedInfo?.shared) {
+              // Others edit this bot too: the saved prompt beats this browser's copy.
+              if (serverPrompt?.trim()) useStoredPrompt = false;
+              setSharing({ shared: true, live: Boolean(sharedInfo.live) });
+              setServerPromptSnapshot(serverPrompt);
             }
           }
         } catch {}
@@ -690,6 +723,11 @@ export default function InstructionDoc({
   useEffect(() => {
     if (readOnly) return;
     if (!hydrated || !appId) return;
+    if (remoteTextRef.current !== null && value === remoteTextRef.current) {
+      // A collaborator typed this; their editor saves it.
+      persistedPromptRef.current = value;
+      return;
+    }
 
     const opened = openAutosave(autosaveGateRef.current, value);
     autosaveGateRef.current = opened.gate;
@@ -773,14 +811,21 @@ export default function InstructionDoc({
                 );
               })}
             </div>
-            <button
-              ref={spotlightApplyPromptRef}
-              type="button"
-              onClick={applyCurrentPrompt}
-              className="mb-2 shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/40"
-            >
-              {applyConfirmation ? 'Applied' : 'Apply current prompt'}
-            </button>
+            <div className="mb-2 flex shrink-0 items-center gap-3">
+              <LivePresence
+                status={livePrompt.status}
+                peers={livePrompt.peers}
+                shared={sharing.shared}
+              />
+              <button
+                ref={spotlightApplyPromptRef}
+                type="button"
+                onClick={applyCurrentPrompt}
+                className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/40"
+              >
+                {applyConfirmation ? 'Applied' : 'Apply current prompt'}
+              </button>
+            </div>
           </div>
         </div>
       ) : (
@@ -1068,6 +1113,65 @@ export default function InstructionDoc({
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function LivePresence({
+  status,
+  peers,
+  shared,
+}: {
+  status: LivePromptStatus;
+  peers: LivePromptPeer[];
+  shared: boolean;
+}) {
+  if (!shared) return null;
+  if (status !== 'live') {
+    return (
+      <span
+        className="text-xs text-slate-500 dark:text-zinc-400"
+        title={
+          status === 'connecting'
+            ? 'Connecting to live editing'
+            : 'Changes save automatically. Reload to see edits from others.'
+        }
+      >
+        {status === 'connecting' ? 'Connecting…' : 'Shared'}
+      </span>
+    );
+  }
+  const shown = peers.slice(0, 4);
+  return (
+    <div className="flex items-center gap-2" aria-label="People editing now">
+      <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        Live
+      </span>
+      {shown.length > 0 && (
+        <div className="flex -space-x-1.5">
+          {shown.map((peer) => (
+            <span
+              key={peer.connectionId}
+              title={`${peer.name} is editing`}
+              className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-full border-2 border-white text-[10px] font-semibold text-white dark:border-zinc-950"
+              style={{ backgroundColor: peer.color }}
+            >
+              {peer.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={peer.avatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                peer.name.slice(0, 1).toUpperCase()
+              )}
+            </span>
+          ))}
+          {peers.length > shown.length && (
+            <span className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-slate-200 text-[10px] font-semibold text-slate-700 dark:border-zinc-950">
+              +{peers.length - shown.length}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

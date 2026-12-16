@@ -12,11 +12,13 @@ import {
   MessageSquare,
   Plus,
   Settings,
+  Share2,
   Star,
   Users,
 } from "lucide-react";
 import CreateWorkspaceDialog from "@/components/workspace/CreateWorkspaceDialog";
 import { isStarredPath, STARRED_HREF } from "@/lib/star-ui/nav";
+import { isSharedWithMePath, SHARED_WITH_ME_HREF } from "@/lib/app-sharing/nav";
 import { isMySessionsPath, MY_SESSIONS_HREF } from "@/lib/chat-session-ui/nav";
 import { parseWorkspaceGetResponse } from "@/lib/workspace-ui/hub";
 import {
@@ -111,6 +113,7 @@ export default function WorkspaceSidebar({
       pathname.startsWith("/create"));
   const onCommunity = navReady && isCommunityPath(pathname);
   const onStarred = navReady && isStarredPath(pathname);
+  const onSharedWithMe = navReady && isSharedWithMePath(pathname);
   const onMySessions = navReady && isMySessionsPath(pathname);
 
   async function loadWorkspaces() {
@@ -210,6 +213,16 @@ export default function WorkspaceSidebar({
       >
         <NavIcon icon={Globe} />
         {compact ? <span className="sr-only">Community</span> : "Community"}
+      </Link>
+      <Link
+        href={SHARED_WITH_ME_HREF}
+        onClick={() => onNavigate?.()}
+        className={navItemClass(onSharedWithMe, compact)}
+        aria-current={onSharedWithMe ? "page" : undefined}
+        title="Shared with me"
+      >
+        <NavIcon icon={Share2} />
+        {compact ? <span className="sr-only">Shared with me</span> : "Shared with me"}
       </Link>
       <Link
         href={STARRED_HREF}

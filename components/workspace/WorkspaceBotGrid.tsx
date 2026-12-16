@@ -406,7 +406,6 @@ export default function WorkspaceBotGrid({
   }
 
   async function handleShare(app: HubBotSummary) {
-    if (!app.publishedAt) return;
     setShareTarget(app);
     setProjectShareVisibility(app.projectShareVisibility || "private");
     setShareAuthorName(app.shareAuthorName ?? false);
@@ -568,12 +567,6 @@ export default function WorkspaceBotGrid({
                     <button
                       type="button"
                       onClick={() => void handleShare(bot)}
-                      disabled={!bot.publishedAt}
-                      title={
-                        !bot.publishedAt
-                          ? "Publish this bot before sharing."
-                          : undefined
-                      }
                       className="pressable inline-flex h-11 items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color] duration-200 hover-ok:border-slate-400 hover-ok:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover-ok:border-sky-400/35 dark:hover-ok:bg-zinc-900"
                     >
                       Share
@@ -706,6 +699,7 @@ export default function WorkspaceBotGrid({
       )}
 
       <ShareDialog
+        appId={shareTarget?.id}
         open={Boolean(shareTarget)}
         appName={shareTarget?.name || "this bot"}
         loading={shareBusy}

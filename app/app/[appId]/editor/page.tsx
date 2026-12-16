@@ -145,6 +145,8 @@ export default function EditorPage({
   const [communitySubject, setCommunitySubject] = useState("General");
   const [communityTagsInput, setCommunityTagsInput] = useState("");
   const [shareBusy, setShareBusy] = useState(false);
+  const [accessRole, setAccessRole] = useState<"owner" | "editor" | null>(null);
+  const [sharedByName, setSharedByName] = useState("");
   const [shareOpen, setShareOpen] = useState(false);
   const [shareError, setShareError] = useState("");
   const [projectShareUrl, setProjectShareUrl] = useState("");
@@ -227,6 +229,10 @@ export default function EditorPage({
         if (requestId !== appLoadRef.current) return;
         if (res.ok && body?.app) {
           setAppName(body.app.name || appId);
+          setAccessRole(body.role === "editor" ? "editor" : "owner");
+          setSharedByName(
+            typeof body.sharing?.ownerName === "string" ? body.sharing.ownerName : ""
+          );
           setAssistedAuthoringMode(resolveAssistedAuthoringMode(body.app));
           setModeHydrated(true); // Mark as hydrated after first successful load
           if (body.app.provider && body.app.model) {
@@ -648,21 +654,21 @@ export default function EditorPage({
   }, []);
 
   const publishChrome = deriveEditorPublishChrome(editorDraft);
+  const isOwner = accessRole === "owner";
 
   return (
     <EditorChrome
       appName={appName}
       modelLabel={headerModelLabel}
       variabilityLabel={headerVariabilityLabel}
-      activityHref={activityHrefForApp(appId)}
-      onShare={handleShare}
+      activityHref={isOwner ? activityHrefForApp(appId) : undefined}
+      onShare={isOwner ? handleShare : undefined}
       shareBusy={shareBusy}
-      shareDisabled={!isPublished}
-      publishNotice={publishChrome.notice}
+      publishNotice={isOwner ? publishChrome.notice : null}
       publishStatusLabel={publishChrome.statusLabel}
       publishActionLabel={publishChrome.actionLabel}
       onPublish={
-        publishChrome.actionLabel
+        isOwner && publishChrome.actionLabel
           ? () => {
               setPublishUrl("");
               setPublishError("");
@@ -692,6 +698,20 @@ export default function EditorPage({
           </button>
         </div>
       ) : null}
+      {accessRole === "editor" && (
+        <div className="mb-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100">
+          {sharedByName ? (
+            <>
+              <span className="font-semibold">{sharedByName}</span> shared this bot
+              with you.
+            </>
+          ) : (
+            "This bot was shared with you."
+          )}{" "}
+          You can edit the prompt, settings and test cases. Only the owner can
+          publish or change who has access.
+        </div>
+      )}
       {forkedFromProjectName && (
         <div className="mb-3 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-100">
           Forked from{" "}
@@ -864,6 +884,7 @@ export default function EditorPage({
         onClose={() => setPublishOpen(false)}
       />
       <ShareDialog
+        appId={appId}
         open={shareOpen}
         appName={appName}
         loading={shareBusy}

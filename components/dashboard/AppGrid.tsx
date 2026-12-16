@@ -236,7 +236,6 @@ export default function AppGrid({
   }
 
   async function handleShare(app: AppSummary) {
-    if (!app.publishedAt) return;
     setShareTarget(app);
     setProjectShareVisibility(app.projectShareVisibility || "private");
     setShareAuthorName(app.shareAuthorName ?? false);
@@ -287,7 +286,6 @@ export default function AppGrid({
               onOpen={() => router.push(`/app/${app.id}/editor`)}
               onActivity={() => router.push(activityHrefForApp(app.id))}
               onShare={() => void handleShare(app)}
-              shareDisabled={!app.publishedAt}
               onDelete={() => {
                 setDeleteError("");
                 setDeleteTarget(app);
@@ -328,6 +326,7 @@ export default function AppGrid({
         onConfirm={() => void handleDelete()}
       />
       <ShareDialog
+        appId={shareTarget?.id}
         open={Boolean(shareTarget)}
         appName={shareTarget?.name || "this bot"}
         loading={shareBusy}

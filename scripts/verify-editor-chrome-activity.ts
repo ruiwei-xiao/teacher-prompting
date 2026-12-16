@@ -105,7 +105,7 @@ async function main() {
       },
     },
     {
-      name: "editor page passes activityHref from activityHrefForApp(appId)",
+      name: "editor page passes activityHref from activityHrefForApp(appId) (owner only)",
       run: async () => {
         const source = await readSource("app/app/[appId]/editor/page.tsx");
         assert(
@@ -119,8 +119,10 @@ async function main() {
         );
         const chromeCall = extractEditorChromeCall(source);
         assert(
-          /activityHref=\{activityHrefForApp\(\s*appId\s*\)\}/.test(chromeCall),
-          "passes activityHref={activityHrefForApp(appId)}"
+          /activityHref=\{(isOwner \? )?activityHrefForApp\(\s*appId\s*\)( : undefined)?\}/.test(
+            chromeCall
+          ),
+          "passes activityHref={activityHrefForApp(appId)} (hidden for shared editors)"
         );
       },
     },

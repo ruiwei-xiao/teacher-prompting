@@ -1,7 +1,7 @@
 import { resolveModelApiKey } from "@/lib/ai/model-api-key";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { getAppById } from "@/lib/app-store/store";
+import { getAppForEditor } from "@/lib/app-sharing/access";
 import { sendChat } from "@/lib/ai/providers";
 import { normalizeVariability } from "@/lib/app-store/model-selection";
 
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid section" }, { status: 400 });
     }
 
-    const app = await getAppById(body.appId, userId);
+    const app = (await getAppForEditor(body.appId, session?.user))?.app ?? null;
     if (!app) {
       return NextResponse.json({ error: "App not found" }, { status: 404 });
     }

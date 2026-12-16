@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
-import { deleteApp, getAppById, listApps, updateApp } from "@/lib/app-store/store";
+import { deleteApp, getAppById, updateApp } from "@/lib/app-store/store";
+import {
+  buildUniqueProjectShareSlug,
+  buildUniquePublicSlug,
+} from "@/lib/app-store/share-slugs";
 import type { PromptBuilderState } from "@/lib/app-store/types";
 import {
   normalizeVariability,
@@ -12,48 +16,23 @@ import {
 } from "@/lib/workspace-api/apps-gates";
 import { validateAssistedAuthoringMode } from "@/lib/app-store/patch-validation";
 import { toOwnerAppSettings } from "@/lib/app-store/owner-app-response";
+import { getUserById } from "@/lib/auth/user-store";
+import {
+  getAppForEditor,
+  hasOtherEditors,
+  liveCollaborationConfigured,
+} from "@/lib/app-sharing/access";
+import { deleteSharingForApp } from "@/lib/app-sharing/store";
 
-function slugify(value: string) {
-  return (
-    value
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)+/g, "") || "chatbot"
-  );
-}
-
-async function buildUniqueSlug(
-  baseValue: string,
-  appId: string,
-  field: "publicSlug" | "projectShareSlug"
-) {
-  const base = slugify(baseValue);
-  const apps = await listApps();
-  const used = new Set(
-    apps
-      .filter((app) => app.id !== appId)
-      .map((app) => (field === "publicSlug" ? app.publicSlug : app.projectShareSlug))
-      .filter(Boolean)
-  );
-
-  if (!used.has(base)) return base;
-
-  let attempt = 2;
-  while (used.has(`${base}-${attempt}`)) {
-    attempt += 1;
-  }
-
-  return `${base}-${attempt}`;
-}
-
-async function buildUniquePublicSlug(name: string, appId: string) {
-  return buildUniqueSlug(name, appId, "publicSlug");
-}
-
-async function buildUniqueProjectShareSlug(name: string, appId: string) {
-  return buildUniqueSlug(`${name} project`, appId, "projectShareSlug");
-}
+/** Fields only the owner may change; editors get 403 when they send them. */
+const OWNER_ONLY_FIELDS = [
+  "publish",
+  "shareProject",
+  "projectShareVisibility",
+  "shareAuthorName",
+  "communitySubject",
+  "communityTags",
+] as const;
 
 export async function GET(
   _req: Request,
@@ -66,13 +45,23 @@ export async function GET(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const app = await getAppById(appId, userId);
+  const access = await getAppForEditor(appId, session?.user);
 
-  if (!app) {
+  if (!access) {
     return NextResponse.json({ error: "App not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ app: await toOwnerAppSettings(app) });
+  const shared = access.role === "editor" || (await hasOtherEditors(access.app));
+  let ownerName: string | null = null;
+  if (access.role === "editor" && access.app.ownerId) {
+    const owner = await getUserById(access.app.ownerId);
+    ownerName = owner?.name || owner?.email || null;
+  }
+  return NextResponse.json({
+    app: await toOwnerAppSettings(access.app),
+    role: access.role,
+    sharing: { shared, live: shared && liveCollaborationConfigured(), ownerName },
+  });
 }
 
 export async function PATCH(
@@ -103,9 +92,20 @@ export async function PATCH(
       workspaceId?: string;
     };
 
-    const existing = await getAppById(appId, userId);
-    if (!existing) {
+    const access = await getAppForEditor(appId, session?.user);
+    if (!access) {
       return NextResponse.json({ error: "App not found" }, { status: 404 });
+    }
+    const existing = access.app;
+
+    if (
+      access.role !== "owner" &&
+      OWNER_ONLY_FIELDS.some((field) => body[field] !== undefined)
+    ) {
+      return NextResponse.json(
+        { error: "Only the owner can publish or change sharing settings" },
+        { status: 403 }
+      );
     }
 
     // Permission (c): educator-outward fields only, when Workspace context present.
@@ -248,12 +248,15 @@ export async function PATCH(
       );
     }
 
-    const app = await updateApp(appId, patch, userId);
+    const app = await updateApp(appId, patch, existing.ownerId);
     if (!app) {
       return NextResponse.json({ error: "App not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ app: await toOwnerAppSettings(app) });
+    return NextResponse.json({
+      app: await toOwnerAppSettings(app),
+      role: access.role,
+    });
   } catch (error: unknown) {
     const message =
       error instanceof Error && error.message
@@ -311,6 +314,12 @@ export async function DELETE(
     const removed = await deleteApp(appId, userId);
     if (!removed) {
       return NextResponse.json({ error: "App not found" }, { status: 404 });
+    }
+
+    try {
+      await deleteSharingForApp(removed.id);
+    } catch (error) {
+      console.error("Failed to clear sharing for deleted app:", error);
     }
 
     return NextResponse.json({ ok: true, app: { id: removed.id, name: removed.name } });

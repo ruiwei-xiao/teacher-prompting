@@ -1,5 +1,7 @@
 "use client";
 
+import ProjectAccessPanel from "@/components/dashboard/ProjectAccessPanel";
+
 type ShareLinkCardProps = {
   title: string;
   description: string;
@@ -67,6 +69,7 @@ function ShareLinkCard({
  */
 export default function ShareDialog({
   open,
+  appId,
   appName,
   loading,
   savingSettings,
@@ -87,6 +90,8 @@ export default function ShareDialog({
   onClose,
 }: {
   open: boolean;
+  /** When set, shows Google-Docs-style people and link access for this bot. */
+  appId?: string;
   appName: string;
   loading?: boolean;
   savingSettings?: boolean;
@@ -124,6 +129,148 @@ export default function ShareDialog({
     "Social Studies",
     "Language Learning",
   ];
+
+  if (appId) {
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4"
+        data-workspace-id={workspaceId || undefined}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Share ${appName}`}
+      >
+        <div className="flex max-h-[90vh] w-full max-w-xl flex-col rounded-2xl border bg-white shadow-xl">
+          <div className="flex items-center justify-between gap-4 px-6 pt-5">
+            <h2 className="truncate text-xl font-semibold text-slate-900">
+              Share &ldquo;{appName}&rdquo;
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100"
+            >
+              <svg viewBox="0 0 20 20" className="h-5 w-5" fill="currentColor" aria-hidden>
+                <path d="M5.3 5.3a1 1 0 011.4 0L10 8.6l3.3-3.3a1 1 0 111.4 1.4L11.4 10l3.3 3.3a1 1 0 01-1.4 1.4L10 11.4l-3.3 3.3a1 1 0 01-1.4-1.4L8.6 10 5.3 6.7a1 1 0 010-1.4z" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="min-h-0 space-y-5 overflow-y-auto px-6 py-5">
+            <ProjectAccessPanel
+              appId={appId}
+              workspaceId={workspaceId}
+              onGeneralAccessChange={(access) =>
+                onProjectShareVisibilityChange(
+                  access === "restricted" ? "private" : "public"
+                )
+              }
+            />
+
+            <div className="border-t pt-4">
+              <div className="text-sm font-semibold text-slate-900">
+                Student chatbot link
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Students chat with the published bot. They don&apos;t need an
+                account and can&apos;t see the prompt.
+              </p>
+              {loading ? (
+                <div className="mt-2 text-sm text-slate-500">Preparing link...</div>
+              ) : error || chatbotError ? (
+                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                  {error || chatbotError}
+                </div>
+              ) : chatbotUrl ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <div className="min-w-0 flex-1 truncate rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                    {chatbotUrl}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(chatbotUrl).catch(() => {});
+                    }}
+                    className="shrink-0 rounded-lg border px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    Copy
+                  </button>
+                  <a
+                    href={chatbotUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 rounded-lg bg-sky-600 px-3 py-2 text-sm text-white"
+                  >
+                    Open
+                  </a>
+                </div>
+              ) : null}
+            </div>
+
+            <details className="group border-t pt-4">
+              <summary className="cursor-pointer list-none text-sm font-semibold text-slate-900">
+                <span className="mr-1 inline-block transition-transform group-open:rotate-90">
+                  ›
+                </span>
+                Community listing
+              </summary>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <label className="text-sm text-slate-700">
+                  <span className="mb-1 block font-medium">Subject</span>
+                  <select
+                    value={subject}
+                    onChange={(event) => onSubjectChange(event.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  >
+                    {subjectOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-sm text-slate-700">
+                  <span className="mb-1 block font-medium">Tags</span>
+                  <input
+                    value={tagsInput}
+                    onChange={(event) => onTagsInputChange(event.target.value)}
+                    placeholder="vocabulary, middle school"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+                  />
+                </label>
+                <label className="flex items-center gap-3 text-sm text-slate-700 md:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={shareAuthorName}
+                    onChange={(event) => onShareAuthorNameChange(event.target.checked)}
+                  />
+                  <span>Show my name on the shared project page</span>
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={onSaveProjectSettings}
+                className="mt-3 rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                disabled={savingSettings}
+              >
+                {savingSettings ? "Saving..." : "Save listing"}
+              </button>
+            </details>
+          </div>
+
+          <div className="flex justify-end border-t px-6 py-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full bg-sky-600 px-5 py-2 text-sm font-medium text-white"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAppById } from "@/lib/app-store/store";
+import { getAppForEditor } from "@/lib/app-sharing/access";
 import { sendChat, type ChatMsg } from "@/lib/ai/providers";
 import { normalizeVariability } from "@/lib/app-store/model-selection";
 import {
@@ -293,7 +294,7 @@ export async function POST(req: NextRequest) {
 
     const app = isPublishedRequest
       ? await getAppById(appId)
-      : await getAppById(appId, userId);
+      : (await getAppForEditor(appId, session?.user))?.app ?? null;
     if (!app) {
       return NextResponse.json({ error: "App not found" }, { status: 404 });
     }

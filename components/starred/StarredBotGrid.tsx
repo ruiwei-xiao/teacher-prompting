@@ -250,7 +250,6 @@ export default function StarredBotGrid() {
   }
 
   async function handleShare(app: OwnedAppSummary) {
-    if (!app.publishedAt) return;
     setShareTarget(app);
     setProjectShareVisibility(app.projectShareVisibility || "private");
     setShareAuthorName(app.shareAuthorName ?? false);
@@ -329,7 +328,6 @@ export default function StarredBotGrid() {
                 onShare={
                   canManage ? () => void handleShare(ownedApp!) : undefined
                 }
-                shareDisabled={canManage ? !ownedApp?.publishedAt : undefined}
                 onDelete={
                   canManage
                     ? () => {
@@ -377,6 +375,7 @@ export default function StarredBotGrid() {
         onConfirm={() => void handleDelete()}
       />
       <ShareDialog
+        appId={shareTarget?.id}
         open={Boolean(shareTarget)}
         appName={shareTarget?.name || "this bot"}
         loading={shareBusy}

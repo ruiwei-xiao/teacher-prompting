@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAppById } from "@/lib/app-store/store";
+import { getAppForEditor } from "@/lib/app-sharing/access";
 import {
   buildFunctionPlotChart,
   fetchFunctionPlotPngFromQuickChart,
@@ -25,7 +26,7 @@ export async function POST(req: NextRequest) {
     const userId = session?.user?.id;
 
     if (userId) {
-      const owned = await getAppById(appId, userId);
+      const owned = (await getAppForEditor(appId, session?.user))?.app ?? null;
       if (!owned) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
