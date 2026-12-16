@@ -1112,18 +1112,15 @@ export default function InstructionDoc({
             <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
               <span>
                 Using <span className="font-medium text-slate-900 dark:text-zinc-100">{selectedTemplate.label}</span>.
-                Pick another to switch.
+                Pick another to switch, or start from blank.
               </span>
-              <button
-                type="button"
-                onClick={() => chooseTemplate(null)}
-                className="shrink-0 font-medium text-slate-500 hover:text-slate-800 hover:underline dark:text-zinc-400"
-              >
-                Remove template
-              </button>
             </div>
           ) : null}
           <div role="radiogroup" aria-label="Teaching template" className="grid gap-3 sm:grid-cols-2">
+            <BlankTemplateCard
+              chosen={!selectedTemplateId}
+              onChoose={() => chooseTemplate(null)}
+            />
             {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t) => {
               const chosen = t.id === selectedTemplateId;
               return (
@@ -1328,6 +1325,51 @@ function LivePresence({
   );
 }
 
+function BlankTemplateCard({ chosen, onChoose }: { chosen: boolean; onChoose: () => void }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={chosen}
+      onClick={onChoose}
+      className={[
+        'flex flex-col overflow-hidden rounded-xl border bg-white text-left transition dark:bg-zinc-900',
+        chosen
+          ? 'border-sky-600 ring-1 ring-sky-600 dark:border-sky-500 dark:ring-sky-500'
+          : 'border-slate-200 hover:border-slate-400 dark:border-zinc-700 dark:hover:border-zinc-500',
+      ].join(' ')}
+    >
+      <span
+        aria-hidden
+        className="flex h-40 items-center justify-center border-b border-slate-200 bg-slate-100 dark:border-zinc-800 dark:bg-zinc-800"
+      >
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 text-2xl font-light text-slate-400 dark:border-zinc-600 dark:text-zinc-500">
+          +
+        </span>
+      </span>
+      <span className="flex flex-1 flex-col p-4">
+        <span className="flex items-start justify-between gap-2">
+          <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">Start from blank</span>
+          <span
+            aria-hidden
+            className={[
+              'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+              chosen
+                ? 'border-sky-600 bg-sky-600'
+                : 'border-slate-300 bg-white dark:border-zinc-600 dark:bg-zinc-900',
+            ].join(' ')}
+          >
+            {chosen && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+          </span>
+        </span>
+        <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
+          No template. Write your own prompt from the basic outline in step 2.
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function AudienceBadge({ audience }: { audience: 'students' | 'teachers' }) {
   return (
     <span
@@ -1398,11 +1440,8 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
   return (
     <span
       aria-hidden
-      className="relative block h-40 overflow-hidden border-b border-slate-200 bg-slate-100 px-3 pt-2 dark:border-zinc-800 dark:bg-zinc-800"
+      className="relative block h-40 overflow-hidden border-b border-slate-200 bg-slate-100 px-3 pt-3 dark:border-zinc-800 dark:bg-zinc-800"
     >
-      <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">
-        Sample chat
-      </span>
       <span className="flex flex-col gap-1.5">
         {chat.map((turn, index) => (
           <span
