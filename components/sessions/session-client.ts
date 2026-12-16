@@ -53,6 +53,10 @@ export function mySessionsUrl(opts: PagingOpts = {}): string {
   return `/api/sessions?${pagingQuery(opts)}`;
 }
 
+export function myBotsSessionsUrl(opts: PagingOpts = {}): string {
+  return `/api/sessions?scope=my-bots&${pagingQuery(opts)}`;
+}
+
 export function transcriptUrl(sessionId: string): string {
   return `/api/sessions/${encodeURIComponent(sessionId)}`;
 }
@@ -120,6 +124,20 @@ export async function fetchMySessions(
   fetchImpl: SessionFetch = fetch
 ): Promise<SessionListPage> {
   const body = (await getJson(mySessionsUrl(opts), fetchImpl)) as {
+    sessions?: SessionSummary[];
+    hasMore?: boolean;
+  };
+  return {
+    sessions: Array.isArray(body.sessions) ? body.sessions : [],
+    hasMore: Boolean(body.hasMore),
+  };
+}
+
+export async function fetchMyBotsSessions(
+  opts: PagingOpts = {},
+  fetchImpl: SessionFetch = fetch
+): Promise<SessionListPage> {
+  const body = (await getJson(myBotsSessionsUrl(opts), fetchImpl)) as {
     sessions?: SessionSummary[];
     hasMore?: boolean;
   };

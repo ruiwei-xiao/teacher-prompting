@@ -4,6 +4,24 @@
 
 export const MY_SESSIONS_HREF = "/sessions";
 
+/** "mine": chats the caller took part in. "bots": shared chats on the caller's bots. */
+export type MySessionsTab = "mine" | "bots";
+
+export function parseMySessionsTab(value: string | null): MySessionsTab {
+  return value === "bots" ? "bots" : "mine";
+}
+
+export function mySessionsTabHref(
+  tab: MySessionsTab,
+  sessionId?: string
+): string {
+  const params = new URLSearchParams();
+  if (tab === "bots") params.set("tab", tab);
+  if (sessionId) params.set("session", sessionId);
+  const query = params.toString();
+  return query ? `${MY_SESSIONS_HREF}?${query}` : MY_SESSIONS_HREF;
+}
+
 /** True when pathname is My sessions (exact or nested under /sessions). */
 export function isMySessionsPath(pathname: string): boolean {
   return (

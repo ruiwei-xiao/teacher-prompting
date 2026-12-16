@@ -7,12 +7,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type {
   ChatSessionRecord,
   SessionSummary,
 } from "@/lib/chat-session-store/types";
-import { MY_SESSIONS_HREF } from "@/lib/chat-session-ui/nav";
+import {
+  mySessionsTabHref,
+  parseMySessionsTab,
+  type MySessionsTab,
+} from "@/lib/chat-session-ui/nav";
 import SessionBrowseLayout, {
   SessionDetailHint,
   SessionEmptyState,
@@ -21,18 +26,71 @@ import SessionList from "./SessionList";
 import SessionTranscript from "./SessionTranscript";
 import {
   DEFAULT_SESSION_PAGE_LIMIT,
+  fetchMyBotsSessions,
   fetchMySessions,
   fetchTranscript,
 } from "./session-client";
+import type { SessionNameMode } from "./session-display";
 
-const EMPTY_MESSAGE =
-  "You have no sessions yet. Conversations you start with bots will appear here.";
+const TABS: Record<
+  MySessionsTab,
+  {
+    label: string;
+    emptyMessage: string;
+    nameMode: SessionNameMode;
+    fetchPage: typeof fetchMySessions;
+  }
+> = {
+  mine: {
+    label: "My sessions",
+    emptyMessage:
+      "You have no sessions yet. Conversations you start with bots will appear here.",
+    nameMode: "bot",
+    fetchPage: fetchMySessions,
+  },
+  bots: {
+    label: "My bots sessions",
+    emptyMessage:
+      "Conversations with your bots, including anonymous ones, appear here when sharing is on.",
+    nameMode: "workspace",
+    fetchPage: fetchMyBotsSessions,
+  },
+};
+
+const TAB_ORDER: MySessionsTab[] = ["mine", "bots"];
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong";
 }
 
-function MySessionsViewInner() {
+function SessionsTabNav({ active }: { active: MySessionsTab }) {
+  return (
+    <nav
+      aria-label="Session lists"
+      className="mt-4 inline-flex shrink-0 gap-0.5 self-start rounded-xl border border-slate-200/90 bg-slate-100/80 p-1 dark:border-zinc-700 dark:bg-zinc-950/60"
+    >
+      {TAB_ORDER.map((tab) => (
+        <Link
+          key={tab}
+          href={mySessionsTabHref(tab)}
+          scroll={false}
+          aria-current={tab === active ? "page" : undefined}
+          className={[
+            "pressable rounded-[10px] px-3 py-2 text-sm font-medium",
+            tab === active
+              ? "bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
+              : "text-slate-500 hover-ok:text-slate-800 dark:text-zinc-400 dark:hover-ok:text-zinc-200",
+          ].join(" ")}
+        >
+          {TABS[tab].label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function SessionsTabContent({ tab }: { tab: MySessionsTab }) {
+  const { label, emptyMessage, nameMode, fetchPage } = TABS[tab];
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedId = (searchParams.get("session") ?? "").trim() || null;
@@ -50,7 +108,7 @@ function MySessionsViewInner() {
     setListLoading(true);
     setListError("");
     try {
-      const page = await fetchMySessions({
+      const page = await fetchPage({
         limit: DEFAULT_SESSION_PAGE_LIMIT,
         offset,
       });
@@ -67,7 +125,7 @@ function MySessionsViewInner() {
     } finally {
       setListLoading(false);
     }
-  }, []);
+  }, [fetchPage]);
 
   useEffect(() => {
     void loadList(0, false);
@@ -105,10 +163,7 @@ function MySessionsViewInner() {
   }, [selectedId, transcriptNonce]);
 
   function selectSession(sessionId: string) {
-    router.replace(
-      `${MY_SESSIONS_HREF}?session=${encodeURIComponent(sessionId)}`,
-      { scroll: false }
-    );
+    router.replace(mySessionsTabHref(tab, sessionId), { scroll: false });
   }
 
   let detail: ReactNode = (
@@ -136,7 +191,7 @@ function MySessionsViewInner() {
       </div>
     );
   } else if (transcript) {
-    detail = <SessionTranscript session={transcript} nameMode="bot" />;
+    detail = <SessionTranscript session={transcript} nameMode={nameMode} />;
   }
 
   const isBare = sessions.length === 0 && !listError && !selectedId;
@@ -163,14 +218,14 @@ function MySessionsViewInner() {
         selectedId={selectedId}
         onLoadMore={() => void loadList(sessions.length, true)}
         onSelect={selectSession}
-        emptyMessage={EMPTY_MESSAGE}
-        nameMode="bot"
+        emptyMessage={emptyMessage}
+        nameMode={nameMode}
       />
     );
 
   return (
     <SessionBrowseLayout
-      ariaLabel="My sessions"
+      ariaLabel={label}
       isEmpty={isBare}
       empty={
         listLoading ? (
@@ -178,12 +233,22 @@ function MySessionsViewInner() {
             Loading sessions…
           </p>
         ) : (
-          <SessionEmptyState title="No sessions yet" message={EMPTY_MESSAGE} />
+          <SessionEmptyState title="No sessions yet" message={emptyMessage} />
         )
       }
       list={list}
       detail={detail}
     />
+  );
+}
+
+function MySessionsViewInner() {
+  const tab = parseMySessionsTab(useSearchParams().get("tab"));
+  return (
+    <>
+      <SessionsTabNav active={tab} />
+      <SessionsTabContent key={tab} tab={tab} />
+    </>
   );
 }
 

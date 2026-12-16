@@ -119,7 +119,7 @@ async function main() {
           "composes SessionTranscript"
         );
         assert(
-          /nameMode=["']bot["']/.test(source) ||
+          /nameMode: "bot",\s+fetchPage: fetchMySessions/.test(source) ||
             /nameMode=\{\s*["']bot["']\s*\}/.test(source),
           'nameMode="bot"'
         );
@@ -129,8 +129,8 @@ async function main() {
           "empty state explains no sessions yet"
         );
         assert(
-          source.includes("MY_SESSIONS_HREF"),
-          "uses MY_SESSIONS_HREF for the stable sessions URL"
+          source.includes("mySessionsTabHref"),
+          "uses mySessionsTabHref for the stable sessions URL"
         );
       },
     },
@@ -169,9 +169,9 @@ async function main() {
           "components/sessions/SessionList.tsx"
         );
         assert(
-          /nameMode=["']bot["']/.test(viewSource) ||
+          /nameMode: "bot",\s+fetchPage: fetchMySessions/.test(viewSource) ||
             /nameMode=\{\s*["']bot["']\s*\}/.test(viewSource),
-          'MySessionsView stays nameMode="bot"'
+          'My sessions tab stays in bot name mode'
         );
         assert(
           listSource.includes("sessionNotSharedBadge") ||
