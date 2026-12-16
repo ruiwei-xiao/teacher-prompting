@@ -301,9 +301,13 @@ html.dark .pane-surface {
 .landing-preview-dot {
   animation: landing-preview-dot 1s infinite ease-in-out;
 }
+.landing-preview-caret {
+  animation: landing-preview-dot 0.9s infinite steps(1);
+}
 @media (prefers-reduced-motion: reduce) {
   .landing-preview-msg,
-  .landing-preview-dot {
+  .landing-preview-dot,
+  .landing-preview-caret {
     animation: none;
   }
 }
