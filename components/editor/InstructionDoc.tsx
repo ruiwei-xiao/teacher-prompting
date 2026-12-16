@@ -1034,6 +1034,7 @@ export default function InstructionDoc({
                 <p className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
                   {t.description}
                 </p>
+                <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
                 <span className="mt-2.5 text-[11px] font-medium tracking-wide text-emerald-700 dark:text-emerald-400">
                   Add to prompt
                 </span>
@@ -1103,6 +1104,7 @@ export default function InstructionDoc({
                     <p className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
                       {t.description}
                     </p>
+                    <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
                     <span className="mt-2.5 text-[11px] font-medium tracking-wide text-slate-400 dark:text-zinc-500">
                       Template
                     </span>
@@ -1172,6 +1174,33 @@ function LivePresence({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function TemplateAudience({
+  audience,
+  intendedUser,
+}: {
+  audience: 'students' | 'teachers';
+  intendedUser: string;
+}) {
+  return (
+    <div className="mt-2 flex flex-col items-start gap-1 text-[11px] leading-snug text-slate-600 dark:text-zinc-300">
+      <span
+        className={[
+          'shrink-0 rounded-full px-1.5 py-px font-medium',
+          audience === 'teachers'
+            ? 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'
+            : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
+        ].join(' ')}
+      >
+        {audience === 'teachers' ? 'Teacher-facing' : 'Student-facing'}
+      </span>
+      <span>
+        <span className="font-medium text-slate-700 dark:text-zinc-200">Intended user:</span>{' '}
+        {intendedUser}
+      </span>
     </div>
   );
 }

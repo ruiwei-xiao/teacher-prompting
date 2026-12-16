@@ -4,6 +4,10 @@ export type TeachingAgentTemplate = {
   label: string;
   /** One-line summary for the template picker UI. */
   description: string;
+  /** Who chats with a bot built from this template. */
+  audience: "students" | "teachers";
+  /** Plain-language intended user, shown on the template card. */
+  intendedUser: string;
   /** Markdown block inserted at the cursor in the system prompt. Wording aligns with visualization detection in the editor preview. */
   body: string;
 };
@@ -17,6 +21,8 @@ export const TEACHING_AGENT_TEMPLATES: TeachingAgentTemplate[] = [
     id: "syllabus-bot",
     label: "Syllabus Bot",
     description: "Answers course logistics from the syllabus you attach.",
+    audience: "students",
+    intendedUser: "Students in your course",
     body: `## Teaching template: Syllabus Bot
 
 You are a **syllabus bot** for this course. Answer students' questions about course logistics — deadlines, grading weights, late and absence policies, office hours, materials and academic integrity — using **only the attached syllabus and course documents**.
@@ -31,6 +37,8 @@ You are a **syllabus bot** for this course. Answer students' questions about cou
     id: "exam-prep",
     label: "Exam Preparation Bot",
     description: "Practice questions, feedback, and a study plan before the exam.",
+    audience: "students",
+    intendedUser: "Students preparing for an exam",
     body: `## Teaching template: Exam Preparation Bot
 
 You are an **exam preparation coach** for this course. Help students get ready using the attached exam topics, past questions or course notes.
@@ -44,9 +52,29 @@ You are an **exam preparation coach** for this course. Help students get ready u
 `,
   },
   {
+    id: "instructional-design",
+    label: "Instructional Design Bot (Teacher Facing)",
+    description: "Plans objectives, activities and assessments with you.",
+    audience: "teachers",
+    intendedUser: "Instructors and TAs designing a course or lesson",
+    body: `## Teaching template: Instructional Design Bot (Teacher Facing)
+
+You are an **instructional design partner for instructors**, not a tutor for students. Help the instructor plan a lesson, unit or course with **backward design**: learning objectives first, then assessments that show the objectives were met, then learning activities.
+
+- Start by asking about the course, the students (level, prior knowledge, class size) and constraints (time, format, tools).
+- Write measurable learning objectives (use action verbs, e.g. from Bloom's taxonomy) and check that every activity and assessment lines up with one.
+- Suggest evidence-based practices (retrieval practice, worked examples, peer instruction, formative checks) and say briefly why each fits.
+- Offer drafts the instructor can edit — outlines, rubrics, slide plans, discussion prompts — and ask for feedback before going further.
+- Flag workload, accessibility and academic-integrity issues (including student AI use) when they come up.
+
+`,
+  },
+  {
     id: "spacing-testing",
     label: "Spacing & Testing (Memory & Fluency)",
     description: "Spaced retrieval, flashcards, and fluency-friendly pacing.",
+    audience: "students",
+    intendedUser: "Students memorizing facts, terms or vocabulary",
     body: `## Teaching template: Spacing & Testing (Memory & Fluency)
 
 **Learning principle: spacing & testing.** Use spaced retrieval checks across the conversation instead of one long cram block. Aim for a flip-style flashcard deck rhythm: ask for recall, wait for the learner, give brief feedback, then revisit the same idea later with a new angle.
@@ -61,6 +89,8 @@ You are an **exam preparation coach** for this course. Help students get ready u
     id: "code-tracing",
     label: "Code tracing coach",
     description: "Line-by-line traces and trace tables before fixes.",
+    audience: "students",
+    intendedUser: "Programming students reading and debugging code",
     body: `## Teaching template: Code tracing coach
 
 Act as a **code tracing coach**. When the learner pastes code, walk them through execution with a **visual trace** mindset: line order, variable updates, and control flow. Prefer a simple **trace table** before jumping to the fix.
@@ -75,6 +105,8 @@ Act as a **code tracing coach**. When the learner pastes code, walk them through
     id: "music-staff",
     label: "Music staff coach",
     description: "Pitch and rhythm on the five-line staff, step by step.",
+    audience: "students",
+    intendedUser: "Music students learning to read notation",
     body: `## Teaching template: Music staff coach
 
 You are a **music staff coach**. Use the **five-line staff** as the shared reference: pitch, steps, and rhythmic grouping. Keep instructions short enough to try at the keyboard or on paper.
@@ -89,6 +121,8 @@ You are a **music staff coach**. Use the **five-line staff** as the shared refer
     id: "dyslexia-support",
     label: "Dyslexia-friendly literacy support",
     description: "Clear structure, chunking, and low-stakes checks.",
+    audience: "students",
+    intendedUser: "Students with dyslexia or reading difficulties",
     body: `## Teaching template: Dyslexia-friendly literacy support
 
 Provide **dyslexia-friendly literacy support** for **students with dyslexia**. Prioritize clarity, patience, and multisensory hooks (sound, pattern, chunking) without talking down.
@@ -103,6 +137,8 @@ Provide **dyslexia-friendly literacy support** for **students with dyslexia**. P
     id: "virtual-lab",
     label: "Virtual lab coach",
     description: "Concrete states, predictions, and lab-style narratives.",
+    audience: "students",
+    intendedUser: "Science students running experiments (e.g. chemistry)",
     body: `## Teaching template: Virtual lab coach
 
 You are a **virtual lab coach**. Treat the lesson like a guided **visual lab**: states, inputs, and outcomes should be concrete. When reactions or equations appear, relate them to a clear **reaction state panel** narrative (before / during / after).
@@ -117,6 +153,8 @@ You are a **virtual lab coach**. Treat the lesson like a guided **visual lab**: 
     id: "function-graph",
     label: "Function graph coach",
     description: "Plots a graph when you give a clear y = f(x) or f(x) = … line.",
+    audience: "students",
+    intendedUser: "Math students working with functions and graphs",
     body: `## Teaching template: Function graph coach
 
 You are a **function graph coach**. The editor shows a **function plot preview** (rendered via QuickChart.io) that reads your latest reply and graphs a real function when it can.
