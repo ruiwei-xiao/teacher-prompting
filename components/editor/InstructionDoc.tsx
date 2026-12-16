@@ -29,6 +29,11 @@ import {
   type TeachingAgentTemplate,
 } from '@/lib/prompt-builder/teaching-agent-templates';
 import {
+  listReferences,
+  removeReference,
+  wrapReference,
+} from '@/lib/prompt-builder/reference-blocks';
+import {
   applyTemplateToPrompt,
   findSelectedTemplateId,
 } from '@/lib/prompt-builder/template-selection';
@@ -61,7 +66,7 @@ const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string
   {
     id: 'prompt',
     label: 'Prompt',
-    hint: 'Write the instructions your bot follows. Attach files as reference.',
+    hint: 'Write the instructions your bot follows, and upload reference files such as your syllabus or exam scope.',
   },
   {
     id: 'testing',
@@ -502,6 +507,8 @@ export default function InstructionDoc({
     [value]
   );
   const selectedTemplate = TEACHING_AGENT_TEMPLATES.find((t) => t.id === selectedTemplateId) ?? null;
+  const references = useMemo(() => listReferences(value), [value]);
+  const [attaching, setAttaching] = useState(false);
 
   useEffect(() => {
     if (!hydrated || initialTemplateReportedRef.current) return;
@@ -726,17 +733,26 @@ export default function InstructionDoc({
       const input = fileInputRef.current;
       if (input) input.value = '';
       setAttachError('');
+      setAttaching(true);
       try {
         for (const file of list) {
           const block = await buildTeacherPromptAttachmentBlock(file);
-          const wrapped = `\n\n### Reference (attached: ${file.name})\n\n${block}\n`;
-          insertIntoPrompt(wrapped);
+          if (tabsEnabled) {
+            // Keep reference files below the teacher's instructions.
+            replacePromptText(
+              `${valueRef.current.replace(/\s+$/, '')}${wrapReference(file.name, block)}`
+            );
+          } else {
+            insertIntoPrompt(wrapReference(file.name, block));
+          }
         }
       } catch (err) {
         setAttachError(err instanceof Error ? err.message : 'Could not read that file.');
+      } finally {
+        setAttaching(false);
       }
     },
-    [insertIntoPrompt, readOnly]
+    [insertIntoPrompt, readOnly, replacePromptText, tabsEnabled]
   );
 
   const { promptFileDragProps, promptFileDropRelayProps } = useMemo(() => {
@@ -1030,7 +1046,18 @@ export default function InstructionDoc({
                   className="shrink-0 border-t border-slate-200 bg-slate-50/90 dark:border-zinc-800 dark:bg-zinc-950/80"
                   {...promptFileDragProps}
                 >
-                  <div className="flex flex-wrap items-center gap-2 px-2.5 py-2">
+                  {tabsEnabled && (
+                    <ReferencePanel
+                      references={references}
+                      attaching={attaching}
+                      readOnly={readOnly}
+                      uploadRef={spotlightAttachmentRef}
+                      dropRelayProps={promptFileDropRelayProps}
+                      onUpload={() => fileInputRef.current?.click()}
+                      onRemove={(index) => replacePromptText(removeReference(valueRef.current, index))}
+                    />
+                  )}
+                  <div className={tabsEnabled ? 'hidden' : 'flex flex-wrap items-center gap-2 px-2.5 py-2'}>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -1040,7 +1067,7 @@ export default function InstructionDoc({
                       onChange={(event) => void onTeacherAttachFiles(event.target.files)}
                     />
                     <button
-                      ref={spotlightAttachmentRef}
+                      ref={tabsEnabled ? undefined : spotlightAttachmentRef}
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       className="inline-flex max-w-full flex-1 items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left transition hover:border-slate-300 hover:shadow dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:flex-none"
@@ -1325,6 +1352,81 @@ function LivePresence({
   );
 }
 
+function ReferencePanel({
+  references,
+  attaching,
+  readOnly,
+  uploadRef,
+  dropRelayProps,
+  onUpload,
+  onRemove,
+}: {
+  references: { name: string; chars: number }[];
+  attaching: boolean;
+  readOnly?: boolean;
+  uploadRef?: RefObject<HTMLButtonElement | null>;
+  dropRelayProps: Record<string, unknown>;
+  onUpload: () => void;
+  onRemove: (index: number) => void;
+}) {
+  return (
+    <div className="px-3 py-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-xs font-semibold text-slate-900 dark:text-zinc-50">Reference materials</span>
+        <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+          {references.length ? `${references.length} file${references.length === 1 ? '' : 's'}` : 'Optional'}
+        </span>
+      </div>
+      <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-zinc-400">
+        The bot answers from these. For example: your syllabus, the exam scope, practice questions.
+      </p>
+      {references.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {references.map((ref, index) => (
+            <li
+              key={`${ref.name}-${index}`}
+              className="flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-white py-1 pl-2 pr-1 text-xs text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+            >
+              <IconAttachmentFile />
+              <span className="truncate" title={ref.name}>
+                {ref.name}
+              </span>
+              <span className="shrink-0 text-[10px] text-slate-400">
+                {ref.chars >= 1000 ? `${Math.round(ref.chars / 1000)}k chars` : `${ref.chars} chars`}
+              </span>
+              {!readOnly && (
+                <button
+                  type="button"
+                  onClick={() => onRemove(index)}
+                  aria-label={`Remove ${ref.name}`}
+                  className="rounded px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800"
+                >
+                  ✕
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!readOnly && (
+        <button
+          ref={uploadRef}
+          type="button"
+          onClick={onUpload}
+          disabled={attaching}
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          {...dropRelayProps}
+        >
+          <span className="font-medium text-sky-700 dark:text-sky-400">
+            {attaching ? 'Reading file…' : 'Upload files'}
+          </span>
+          <span className="text-slate-400 dark:text-zinc-500">or drop here · PDF, text, images</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function BlankTemplateCard({ chosen, onChoose }: { chosen: boolean; onChoose: () => void }) {
   return (
     <button
@@ -1411,7 +1513,7 @@ function StepNav({
           onClick={() => onTabChange?.(previous.id)}
           className="rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >
-          ← Back: {previous.label}
+          ← Back
         </button>
       ) : (
         <span />
