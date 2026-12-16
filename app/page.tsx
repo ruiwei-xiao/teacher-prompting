@@ -15,13 +15,16 @@ export default async function DashboardPage({
 
   if (!session?.user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-sky-50 px-4 py-10 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
-        <div className="grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-14">
-          <div className="order-2 lg:order-1">
+      <main className="flex min-h-screen flex-col bg-gradient-to-br from-slate-50 via-white to-sky-50 lg:flex-row dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+        <section className="order-2 flex flex-1 items-center justify-center px-4 py-10 sm:px-8 lg:order-1 lg:px-12">
+          <div className="w-full max-w-3xl">
             <LandingPreview />
           </div>
-          <div className="order-1 flex justify-center lg:order-2">
+        </section>
+        <aside className="order-1 flex shrink-0 flex-col border-b border-slate-200 bg-white px-6 py-8 sm:px-10 lg:order-2 lg:sticky lg:top-0 lg:h-screen lg:w-[26rem] lg:border-b-0 lg:border-l dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="flex flex-1 items-center justify-center">
             <SignInPanel
+              variant="plain"
               callbackUrl={callbackUrl || "/"}
               googleEnabled={Boolean(
                 process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
@@ -34,7 +37,11 @@ export default async function DashboardPage({
               description="Sign in with Google or Microsoft to start building your bots."
             />
           </div>
-        </div>
+          <p className="mt-8 hidden text-xs text-slate-400 lg:block dark:text-zinc-500">
+            Students don&apos;t need an account. They open the link their
+            instructor shares.
+          </p>
+        </aside>
       </main>
     );
   }

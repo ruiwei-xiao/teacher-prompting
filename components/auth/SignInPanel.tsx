@@ -8,12 +8,15 @@ export default function SignInPanel({
   googleEnabled,
   microsoftEnabled,
   appearance = "adaptive",
+  variant = "card",
   description = "Continue with Google or Microsoft to access your bots.",
 }: {
   callbackUrl: string;
   googleEnabled: boolean;
   microsoftEnabled: boolean;
   appearance?: "adaptive" | "light";
+  // "plain" drops the card border and shadow, for use inside a sidebar.
+  variant?: "card" | "plain";
   description?: string;
 }) {
   const [busy, setBusy] = useState(false);
@@ -36,8 +39,12 @@ export default function SignInPanel({
   return (
     <div
       className={[
-        "w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm",
-        adaptive ? "dark:border-zinc-700 dark:bg-zinc-900" : "",
+        variant === "plain"
+          ? "w-full max-w-md"
+          : "w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm",
+        adaptive && variant !== "plain"
+          ? "dark:border-zinc-700 dark:bg-zinc-900"
+          : "",
       ].join(" ")}
     >
       <div
