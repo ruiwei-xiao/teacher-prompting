@@ -272,19 +272,19 @@ function ToolbarIconFrame({
     return (
       <div
         className={[
-          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F3E078] dark:bg-amber-200/90',
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-zinc-800',
           inline ? '' : 'mb-1.5',
         ].join(' ')}
       >
-        <span className="text-slate-900 dark:text-zinc-900 [&>svg]:h-[18px] [&>svg]:w-[18px]">
+        <span className="text-slate-600 dark:text-zinc-300 [&>svg]:h-[18px] [&>svg]:w-[18px]">
           {children}
         </span>
       </div>
     );
   }
   return (
-    <div className="mb-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#F3E078] dark:bg-amber-200/90">
-      <span className="text-slate-900 dark:text-zinc-900">{children}</span>
+    <div className="mb-2.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-zinc-800">
+      <span className="text-slate-600 dark:text-zinc-300">{children}</span>
     </div>
   );
 }
@@ -802,7 +802,7 @@ export default function InstructionDoc({
                     className={[
                       '-mb-px whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors',
                       selected
-                        ? 'border-emerald-500 text-slate-900 dark:border-emerald-400 dark:text-zinc-50'
+                        ? 'border-slate-900 text-slate-900 dark:border-zinc-100 dark:text-zinc-50'
                         : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200',
                     ].join(' ')}
                   >
@@ -821,7 +821,7 @@ export default function InstructionDoc({
                 ref={spotlightApplyPromptRef}
                 type="button"
                 onClick={applyCurrentPrompt}
-                className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/40"
+                className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 {applyConfirmation ? 'Applied' : 'Apply current prompt'}
               </button>
@@ -842,7 +842,7 @@ export default function InstructionDoc({
               ref={spotlightApplyPromptRef}
               type="button"
               onClick={applyCurrentPrompt}
-              className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/40"
+              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
               {applyConfirmation ? 'Applied' : 'Apply current prompt'}
             </button>
@@ -963,7 +963,7 @@ export default function InstructionDoc({
                       ref={spotlightAttachmentRef}
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex max-w-full flex-1 items-center gap-2.5 rounded-xl border border-slate-200/95 bg-white px-2.5 py-2 text-left shadow-sm transition hover:border-slate-300 hover:shadow dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:flex-none"
+                      className="inline-flex max-w-full flex-1 items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left transition hover:border-slate-300 hover:shadow dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:flex-none"
                       {...promptFileDropRelayProps}
                     >
                       <ToolbarIconFrame compact inline>
@@ -983,7 +983,7 @@ export default function InstructionDoc({
                       ref={spotlightAgentRef}
                       type="button"
                       onClick={() => setTemplateModalOpen(true)}
-                      className="inline-flex max-w-full flex-1 items-center gap-2.5 rounded-xl border border-slate-200/95 bg-white px-2.5 py-2 text-left shadow-sm transition hover:border-slate-300 hover:shadow dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:flex-none"
+                      className="inline-flex max-w-full flex-1 items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left transition hover:border-slate-300 hover:shadow dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 sm:flex-none"
                       {...promptFileDropRelayProps}
                     >
                       <ToolbarIconFrame compact inline>
@@ -1023,11 +1023,8 @@ export default function InstructionDoc({
                   insertIntoPrompt(t.body);
                   onTabChange?.('prompt');
                 }}
-                className="flex flex-col rounded-2xl border border-slate-200/95 bg-white p-3.5 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600"
+                className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500"
               >
-                <ToolbarIconFrame>
-                  <IconBranchTemplate />
-                </ToolbarIconFrame>
                 <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                   {t.label}
                 </span>
@@ -1035,7 +1032,7 @@ export default function InstructionDoc({
                   {t.description}
                 </p>
                 <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
-                <span className="mt-2.5 text-[11px] font-medium tracking-wide text-emerald-700 dark:text-emerald-400">
+                <span className="mt-3 text-xs font-medium text-sky-700 dark:text-sky-400">
                   Add to prompt
                 </span>
               </button>
@@ -1093,11 +1090,8 @@ export default function InstructionDoc({
                       insertIntoPrompt(t.body);
                       setTemplateModalOpen(false);
                     }}
-                    className="flex flex-col rounded-2xl border border-slate-200/95 bg-white p-3.5 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600"
+                    className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500"
                   >
-                    <ToolbarIconFrame>
-                      <IconBranchTemplate />
-                    </ToolbarIconFrame>
                     <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                       {t.label}
                     </span>
@@ -1191,8 +1185,8 @@ function TemplateAudience({
         className={[
           'shrink-0 rounded-full px-1.5 py-px font-medium',
           audience === 'teachers'
-            ? 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200'
-            : 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
+            ? 'bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
+            : 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-200',
         ].join(' ')}
       >
         {audience === 'teachers' ? 'Teacher-facing' : 'Student-facing'}

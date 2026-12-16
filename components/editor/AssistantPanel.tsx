@@ -1643,7 +1643,7 @@ function MusicStaffVisualization({
         </div>
 
         <div className="mt-4 overflow-x-auto">
-          <div className="rounded-2xl border border-amber-100 bg-[linear-gradient(to_bottom,#fffefb,#fffaf0)] p-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-4">
             <div
               className="relative min-w-[720px] rounded-xl bg-white/55"
               style={{
@@ -3132,12 +3132,12 @@ function SpacingTestingVisualization({
 
   if (embedded) {
     return (
-      <div className="max-w-[85%] rounded-[1.5rem] border-2 border-violet-200 bg-white/95 p-3 shadow-sm">
+      <div className="max-w-[85%] rounded-xl border border-slate-200 bg-white p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-violet-500">
+          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
             Flashcard
           </div>
-          <div className="rounded-full bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-700">
+          <div className="text-[11px] font-medium text-slate-500">
             {activeCard + 1} / {cards.length}
           </div>
         </div>
@@ -3152,7 +3152,7 @@ function SpacingTestingVisualization({
                 : `Flipped card ${activeCard + 1} to answer`,
             );
           }}
-          className="block w-full rounded-[1.25rem] text-left"
+          className="block w-full rounded-xl text-left"
           style={{ perspective: "1200px" }}
         >
           <div
@@ -3163,10 +3163,10 @@ function SpacingTestingVisualization({
             }}
           >
             <div
-              className="absolute inset-0 rounded-[1.25rem] border-2 border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5"
+              className="absolute inset-0 rounded-xl border border-slate-200 bg-white p-5"
               style={{ backfaceVisibility: "hidden" }}
             >
-              <div className="text-[11px] font-medium uppercase tracking-wide text-violet-500">
+              <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                 Word
               </div>
               <div className="mt-5 text-2xl font-semibold leading-snug text-slate-900">
@@ -3177,13 +3177,13 @@ function SpacingTestingVisualization({
               </div>
             </div>
             <div
-              className="absolute inset-0 rounded-[1.25rem] border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5"
+              className="absolute inset-0 rounded-xl border border-slate-200 bg-slate-50 p-5"
               style={{
                 backfaceVisibility: "hidden",
                 transform: "rotateY(180deg)",
               }}
             >
-              <div className="text-[11px] font-medium uppercase tracking-wide text-emerald-600">
+              <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                 Meaning and use
               </div>
               <div className="mt-5 text-lg font-semibold leading-snug text-slate-900">
@@ -3200,14 +3200,14 @@ function SpacingTestingVisualization({
           <button
             type="button"
             onClick={() => markCard("hard")}
-            className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             Hard
           </button>
           <button
             type="button"
             onClick={() => markCard("easy")}
-            className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             Easy
           </button>
@@ -3215,7 +3215,7 @@ function SpacingTestingVisualization({
             type="button"
             onClick={() => goToCard(activeCard - 1)}
             disabled={activeCard === 0}
-            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
             Prev
           </button>
@@ -3223,20 +3223,20 @@ function SpacingTestingVisualization({
             type="button"
             onClick={() => goToCard(activeCard + 1)}
             disabled={activeCard === cards.length - 1}
-            className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 disabled:opacity-40"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
           >
             Next
           </button>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-slate-500">
-          <span className="rounded-full bg-slate-100 px-2 py-1">
+        <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-slate-500">
+          <span>
             Status: {currentCard.status}
           </span>
-          <span className="rounded-full bg-emerald-50 px-2 py-1 text-emerald-700">
+          <span>
             Easy {easyCount}
           </span>
-          <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-700">
+          <span>
             Hard {hardCount}
           </span>
         </div>
@@ -3246,7 +3246,7 @@ function SpacingTestingVisualization({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-white to-sky-50 p-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-xs font-medium uppercase tracking-wide text-violet-500">
@@ -6093,7 +6093,7 @@ export default function AssistantPanel({
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden">
       <aside
         key={activeTestCase?.id || "preview"}
-        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] border-2 border-rose-100 bg-white shadow-[0_14px_40px_rgba(251,113,133,0.10)] dark:border dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950"
       >
         {!readOnly && !assistedOn && (
           <div className="shrink-0 border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
@@ -6167,7 +6167,7 @@ export default function AssistantPanel({
                             ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
                             : "border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/80 dark:bg-emerald-950/30 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
                           : active
-                            ? "border-rose-300 bg-rose-50 text-rose-700 shadow-sm dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-200"
+                            ? "border-slate-900 bg-white text-slate-900 dark:border-zinc-200 dark:bg-zinc-800 dark:text-zinc-100"
                             : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700/80",
                       ].join(" ")}
                     >
@@ -6187,7 +6187,7 @@ export default function AssistantPanel({
                               testCase.passed
                                 ? "text-emerald-700 dark:text-emerald-300"
                                 : active
-                                  ? "text-rose-700 dark:text-rose-300"
+                                  ? "text-slate-900 dark:text-zinc-100"
                                   : "text-slate-700 dark:text-zinc-200",
                             ].join(" ")}
                           >
@@ -6295,11 +6295,11 @@ export default function AssistantPanel({
             </div>
           </div>
           ))}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rose-100 bg-gradient-to-r from-amber-100 via-rose-100 to-sky-100 px-4 py-2.5 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-base font-semibold text-slate-950 dark:text-zinc-50">
+            <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-zinc-50">
               {displayName}
-              <span className="font-medium text-slate-600 dark:text-zinc-400">
+              <span className="font-normal text-slate-500 dark:text-zinc-400">
                 {" "}
                 · {modelNameWithoutProvider(modelLabel)}
               </span>
@@ -6339,7 +6339,7 @@ export default function AssistantPanel({
           ref={spotlightTargetRefs?.simulatedChat}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="border-b border-rose-100 bg-white/80 px-4 py-2 text-[11px] text-slate-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+          <div className="border-b border-slate-100 bg-white px-4 py-2 text-[11px] text-slate-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
             {readOnly
               ? "Read-only shared preview."
               : assistedOn
@@ -6349,7 +6349,7 @@ export default function AssistantPanel({
 
           <div
             ref={listRef}
-            className="min-h-0 flex-1 space-y-4 overflow-auto bg-gradient-to-b from-white via-rose-50/30 to-sky-50/40 p-4 dark:from-zinc-950 dark:via-zinc-950 dark:to-zinc-950"
+            className="min-h-0 flex-1 space-y-4 overflow-auto bg-slate-50/60 p-4 dark:bg-zinc-950"
           >
             {assistedOn && (
               <div className="text-[11px] text-slate-400 dark:text-zinc-500">
@@ -6425,13 +6425,13 @@ export default function AssistantPanel({
                 >
                   <div
                     className={[
-                      "flex items-center gap-3",
+                      "flex items-center gap-2",
                       message.role === "assistant" ? "" : "justify-end",
                     ].join(" ")}
                   >
                     {message.role === "assistant" && (
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-rose-200 bg-rose-100 text-sm">
-                        🤖
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        AI
                       </div>
                     )}
                     <div className="text-xs font-medium text-slate-500 dark:text-zinc-300">
@@ -6447,18 +6447,18 @@ export default function AssistantPanel({
                       </span>
                     )}
                     {message.role === "user" && (
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-sky-200 bg-sky-100 text-sm">
-                        🙂
+                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-600 text-[10px] font-semibold text-white">
+                        {assistedOn ? "S" : "Y"}
                       </div>
                     )}
                   </div>
 
                   <div
                     className={[
-                      "rounded-[1.4rem] border-2 px-4 py-3 text-[15px] leading-7 shadow-sm",
+                      "rounded-xl border px-4 py-2.5 text-sm leading-6",
                       message.role === "assistant"
-                        ? "border-rose-200 bg-white text-slate-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                        : "border-sky-200 bg-sky-100/90 text-sky-950 dark:border-sky-800 dark:bg-sky-950/50 dark:text-sky-100",
+                        ? "border-slate-200 bg-white text-slate-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                        : "border-transparent bg-slate-800 text-white dark:bg-zinc-700 dark:text-zinc-50",
                     ].join(" ")}
                   >
                     {isEditing && assistedOn ? (
@@ -6529,8 +6529,8 @@ export default function AssistantPanel({
             {visualizationMode === "spacing-testing" && (
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-rose-200 bg-rose-100 text-sm">
-                    🤖
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                    AI
                   </div>
                   <div className="text-xs font-medium text-slate-500 dark:text-zinc-300">
                     {displayName} preview
@@ -6561,21 +6561,21 @@ export default function AssistantPanel({
           </div>
 
           {!readOnly && (
-            <div className="border-t border-rose-100 bg-white/85 px-4 pb-4 pt-4 dark:border-zinc-800 dark:bg-zinc-950">
+            <div className="border-t border-slate-200 bg-white px-3 pb-3 pt-3 dark:border-zinc-800 dark:bg-zinc-950">
               {showApplyPromptStrip && (
-                <div className="mb-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-3 py-3 dark:border-amber-900/60 dark:bg-amber-950/50">
+                <div className="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-zinc-700 dark:bg-zinc-900">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="text-sm font-medium text-amber-900 dark:text-amber-100">
+                      <div className="text-sm font-medium text-slate-900 dark:text-zinc-100">
                         Update prompt
                       </div>
-                      <p className="mt-0.5 text-[11px] text-amber-800/95 dark:text-amber-100/90">
+                      <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
                         From edited bubbles.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {pipelineResult?.verification.currentCase && (
-                        <div className="rounded-full border border-amber-200 bg-white/85 px-3 py-1.5 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-zinc-800/90 dark:text-amber-200">
+                        <div className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
                           Confidence{" "}
                           {pipelineResult.verification.currentCase.score}/100
                         </div>
@@ -6589,7 +6589,7 @@ export default function AssistantPanel({
                           applyBusy ||
                           Boolean(editingMessageId)
                         }
-                        className="rounded-2xl bg-amber-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {applyBusy
                           ? "Updating..."
@@ -6626,30 +6626,30 @@ export default function AssistantPanel({
               )}
               <div className="flex gap-2">
                 <button
-                  className="rounded-2xl border-2 border-amber-200 bg-amber-50 px-3 text-sm font-medium text-slate-700 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-800 dark:bg-amber-950/40 dark:text-zinc-200 dark:hover:bg-amber-950/60"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
                   title="Upload file or image"
                   type="button"
                   disabled={busy || applyBusy}
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <span aria-hidden="true">📃</span>
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.3 5.3a1.8 1.8 0 01-2.5-2.5l5.6-5.6a3 3 0 014.2 4.2l-5.8 5.8a4.2 4.2 0 01-5.9-5.9l5.2-5.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
                 <button
                   className={[
-                    "rounded-2xl border-2 p-2 disabled:opacity-50",
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50",
                     listening
-                      ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
-                      : "border-violet-200 bg-violet-50 text-slate-700 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/40 dark:text-zinc-200 dark:hover:bg-violet-950/60",
+                      ? "border-red-300 bg-red-50 text-red-600 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
+                      : "border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800",
                   ].join(" ")}
                   title={listening ? "Stop voice input" : "Start voice input"}
                   type="button"
                   disabled={busy || applyBusy}
                   onClick={toggleVoiceInput}
                 >
-                  <span aria-hidden="true">🎙️</span>
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" strokeLinecap="round" /></svg>
                 </button>
                 <input
-                  className="h-11 flex-1 rounded-2xl border-2 border-rose-200 bg-white px-4 text-slate-800 placeholder:text-slate-400 dark:border-rose-900/60 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   placeholder={
                     listening ? "Listening…" : "Message, voice, file, or image"
                   }
@@ -6659,7 +6659,7 @@ export default function AssistantPanel({
                   disabled={busy || applyBusy}
                 />
                 <button
-                  className="h-11 rounded-2xl bg-gradient-to-r from-rose-400 to-orange-400 px-5 font-medium text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
+                  className="h-10 shrink-0 rounded-lg bg-sky-600 px-4 text-sm font-medium text-white transition hover:bg-sky-700 disabled:opacity-50"
                   onClick={() => void send()}
                   disabled={busy || applyBusy}
                   type="button"
@@ -6853,7 +6853,7 @@ export default function AssistantPanel({
                         : current,
                     )
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                 />
               </label>
               <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
@@ -6868,7 +6868,7 @@ export default function AssistantPanel({
                         : current,
                     )
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                  className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                   placeholder="e.g. Expected path, Edge case"
                 />
               </label>
@@ -6884,7 +6884,7 @@ export default function AssistantPanel({
                     )
                   }
                   rows={3}
-                  className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                  className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                 />
               </label>
               <div className="border-t border-slate-100 pt-3 dark:border-zinc-700">
@@ -6903,7 +6903,7 @@ export default function AssistantPanel({
                           : current,
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                   />
                 </label>
                 <label className="mt-2 block text-xs font-medium text-slate-700 dark:text-zinc-300">
@@ -6918,7 +6918,7 @@ export default function AssistantPanel({
                           : current,
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                    className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                   />
                 </label>
                 <label className="mt-2 block text-xs font-medium text-slate-700 dark:text-zinc-300">
@@ -6933,7 +6933,7 @@ export default function AssistantPanel({
                       )
                     }
                     rows={2}
-                    className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                    className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                   />
                 </label>
                 <label className="mt-2 block text-xs font-medium text-slate-700 dark:text-zinc-300">
@@ -6948,7 +6948,7 @@ export default function AssistantPanel({
                       )
                     }
                     rows={2}
-                    className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-rose-300 focus:ring-1 focus:ring-rose-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
+                    className="mt-1 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
                   />
                 </label>
               </div>
@@ -6964,7 +6964,7 @@ export default function AssistantPanel({
               <button
                 type="button"
                 onClick={saveTestCaseEdit}
-                className="rounded-xl bg-rose-500 px-4 py-2 text-xs font-medium text-white hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500"
+                className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-medium text-white hover:bg-sky-700"
               >
                 Save
               </button>

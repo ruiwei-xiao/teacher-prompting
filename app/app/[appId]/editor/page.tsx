@@ -699,7 +699,7 @@ export default function EditorPage({
         </div>
       ) : null}
       {accessRole === "editor" && (
-        <div className="mb-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100">
+        <div className="mb-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
           {sharedByName ? (
             <>
               <span className="font-semibold">{sharedByName}</span> shared this bot
