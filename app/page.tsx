@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import AppShell from "@/components/app-shell/AppShell";
+import LandingPreview from "@/components/auth/LandingPreview";
 import SignInPanel from "@/components/auth/SignInPanel";
 import AppGrid from "@/components/dashboard/AppGrid";
 import { claimUnownedApps } from "@/lib/app-store/store";
@@ -15,17 +16,25 @@ export default async function DashboardPage({
   if (!session?.user) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-sky-50 px-4 py-10 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
-        <SignInPanel
-          callbackUrl={callbackUrl || "/"}
-          googleEnabled={Boolean(
-            process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET
-          )}
-          microsoftEnabled={Boolean(
-            process.env.AUTH_MICROSOFT_ENTRA_ID_ID &&
-              process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET &&
-              process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER
-          )}
-        />
+        <div className="grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-14">
+          <div className="order-2 lg:order-1">
+            <LandingPreview />
+          </div>
+          <div className="order-1 flex justify-center lg:order-2">
+            <SignInPanel
+              callbackUrl={callbackUrl || "/"}
+              googleEnabled={Boolean(
+                process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET,
+              )}
+              microsoftEnabled={Boolean(
+                process.env.AUTH_MICROSOFT_ENTRA_ID_ID &&
+                process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET &&
+                process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER,
+              )}
+              description="Sign in with Google or Microsoft to start building your bots."
+            />
+          </div>
+        </div>
       </main>
     );
   }
@@ -45,8 +54,8 @@ export default async function DashboardPage({
                   Build and manage your tutoring bots
                 </h1>
                 <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 md:text-lg dark:text-zinc-300">
-                  Open an existing bot, keep iterating on the prompt, or
-                  create a new one for a different course or teaching goal.
+                  Open an existing bot, keep iterating on the prompt, or create
+                  a new one for a different course or teaching goal.
                 </p>
               </div>
 
