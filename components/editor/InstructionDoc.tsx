@@ -1147,7 +1147,7 @@ export default function InstructionDoc({
                     <span className="flex flex-1 flex-col p-4">
                       <span className="flex items-start justify-between gap-2">
                         <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
-                          {t.label}
+                          {t.label} <AudienceBadge audience={t.audience} />
                         </span>
                         <span
                           aria-hidden
@@ -1164,7 +1164,7 @@ export default function InstructionDoc({
                       <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
                         {t.description}
                       </span>
-                      <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
+                      <IntendedUser intendedUser={t.intendedUser} />
                     </span>
                   </button>
                   <button
@@ -1249,12 +1249,12 @@ export default function InstructionDoc({
                     className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500"
                   >
                     <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
-                      {t.label}
+                      {t.label} <AudienceBadge audience={t.audience} />
                     </span>
                     <p className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
                       {t.description}
                     </p>
-                    <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
+                    <IntendedUser intendedUser={t.intendedUser} />
                     <span className="mt-2.5 text-[11px] font-medium tracking-wide text-slate-400 dark:text-zinc-500">
                       Template
                     </span>
@@ -1328,30 +1328,26 @@ function LivePresence({
   );
 }
 
-function TemplateAudience({
-  audience,
-  intendedUser,
-}: {
-  audience: 'students' | 'teachers';
-  intendedUser: string;
-}) {
+function AudienceBadge({ audience }: { audience: 'students' | 'teachers' }) {
   return (
-    <div className="mt-2 flex flex-col items-start gap-1 text-[11px] leading-snug text-slate-600 dark:text-zinc-300">
-      <span
-        className={[
-          'shrink-0 rounded-full px-1.5 py-px font-medium',
-          audience === 'teachers'
-            ? 'bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
-            : 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-200',
-        ].join(' ')}
-      >
-        {audience === 'teachers' ? 'Teacher-facing' : 'Student-facing'}
-      </span>
-      <span>
-        <span className="font-medium text-slate-700 dark:text-zinc-200">Intended user:</span>{' '}
-        {intendedUser}
-      </span>
-    </div>
+    <span
+      className={[
+        'inline-block shrink-0 whitespace-nowrap rounded-full px-1.5 py-px align-middle text-[11px] font-medium leading-snug',
+        audience === 'teachers'
+          ? 'bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
+          : 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-200',
+      ].join(' ')}
+    >
+      {audience === 'teachers' ? 'Teacher-facing' : 'Student-facing'}
+    </span>
+  );
+}
+
+function IntendedUser({ intendedUser }: { intendedUser: string }) {
+  return (
+    <span className="mt-2 block text-[11px] leading-snug text-slate-600 dark:text-zinc-300">
+      <span className="font-medium text-slate-700 dark:text-zinc-200">Intended user:</span> {intendedUser}
+    </span>
   );
 }
 
@@ -1460,9 +1456,11 @@ function TemplatePreviewDialog({
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
           <div>
-            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50">{template.label}</h3>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
+              {template.label} <AudienceBadge audience={template.audience} />
+            </h3>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-zinc-400">{template.description}</p>
-            <TemplateAudience audience={template.audience} intendedUser={template.intendedUser} />
+            <IntendedUser intendedUser={template.intendedUser} />
           </div>
           <button
             type="button"
