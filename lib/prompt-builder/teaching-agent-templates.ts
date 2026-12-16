@@ -8,6 +8,8 @@ export type TeachingAgentTemplate = {
   audience: "students" | "teachers";
   /** Plain-language intended user, shown on the template card. */
   intendedUser: string;
+  /** Kept for later but not offered in the Template Library for now. */
+  hidden?: boolean;
   /** Markdown block inserted at the cursor in the system prompt. Wording aligns with visualization detection in the editor preview. */
   body: string;
 };
@@ -71,6 +73,7 @@ You are an **instructional design partner for instructors**, not a tutor for stu
   },
   {
     id: "spacing-testing",
+    hidden: true,
     label: "Spacing & Testing (Memory & Fluency)",
     description: "Spaced retrieval, flashcards, and fluency-friendly pacing.",
     audience: "students",
@@ -87,6 +90,7 @@ You are an **instructional design partner for instructors**, not a tutor for stu
   },
   {
     id: "code-tracing",
+    hidden: true,
     label: "Code tracing coach",
     description: "Line-by-line traces and trace tables before fixes.",
     audience: "students",
@@ -172,3 +176,8 @@ Keep one primary **plot line** per reply (the last \`y = …\` or \`f(x) = …\`
 `,
   },
 ];
+
+/** Templates offered in the editor's Template Library. */
+export const VISIBLE_TEACHING_AGENT_TEMPLATES = TEACHING_AGENT_TEMPLATES.filter(
+  (template) => !template.hidden
+);

@@ -23,7 +23,7 @@ import {
   buildTeacherPromptAttachmentBlock,
   TEACHER_PROMPT_ATTACHMENT_ACCEPT,
 } from '@/lib/chat-input/client';
-import { TEACHING_AGENT_TEMPLATES } from '@/lib/prompt-builder/teaching-agent-templates';
+import { VISIBLE_TEACHING_AGENT_TEMPLATES } from '@/lib/prompt-builder/teaching-agent-templates';
 import {
   readOwnerAppRecord,
   readResponseError,
@@ -1015,7 +1015,7 @@ export default function InstructionDoc({
       {tabsEnabled && activeTab === 'templates' && (
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            {TEACHING_AGENT_TEMPLATES.map((t) => (
+            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t) => (
               <button
                 key={t.id}
                 type="button"
@@ -1085,7 +1085,7 @@ export default function InstructionDoc({
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <div className="grid gap-3 sm:grid-cols-2">
-                {TEACHING_AGENT_TEMPLATES.map((t) => (
+                {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t) => (
                   <button
                     key={t.id}
                     type="button"
