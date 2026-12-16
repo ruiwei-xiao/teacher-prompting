@@ -1,6 +1,6 @@
 # Product Overview
 
-Teacher Prompting is a pedagogical-agent authoring and delivery platform. It helps educators turn learning goals, learner context, teaching approaches, and course materials into purpose-built AI tutoring bots. The workflow emphasizes deliberate prompt design, simulated learner testing, and controlled publishing before a bot reaches students.
+PAICraft is a pedagogical-agent authoring and delivery platform. It helps educators turn learning goals, learner context, teaching approaches, and course materials into purpose-built AI tutoring bots. The workflow emphasizes deliberate prompt design, simulated learner testing, and controlled publishing before a bot reaches students.
 
 The primary creators are teachers and other educator-builders with varied prompting experience. Students use the published tutoring experiences, while peer educators can inspect, reuse, and adapt shared projects.
 

@@ -39,7 +39,7 @@ export default function TopNav({
         <div className="flex min-w-0 items-center gap-3">
           {menuButton}
           <span className="type-title truncate text-xl text-sky-600 dark:text-sky-400">
-            Pedagogical Agent Builder
+            PAICraft
           </span>
           {locationLabel ? (
             <>

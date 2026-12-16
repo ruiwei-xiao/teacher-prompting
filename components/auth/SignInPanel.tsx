@@ -42,11 +42,11 @@ export default function SignInPanel({
     >
       <div
         className={[
-          "text-xs font-medium uppercase tracking-wide text-sky-700",
+          "text-xs font-medium tracking-wide text-sky-700",
           adaptive ? "dark:text-sky-400" : "",
         ].join(" ")}
       >
-        Pedagogical Agent Builder
+        PAICraft
       </div>
       <h1
         className={[

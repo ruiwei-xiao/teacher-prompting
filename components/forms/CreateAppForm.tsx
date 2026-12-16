@@ -15,7 +15,7 @@ export default function CreateAppForm({
   /** Optional Workspace to place into after create (POST /api/apps workspaceId). */
   workspaceId?: string;
 }) {
-  const [name, setName] = useState("PEDAGOGICAL-AGENT-BUILDER");
+  const [name, setName] = useState("PAICraft");
   const [desc, setDesc] = useState("Support for course learning objectives");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

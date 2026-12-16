@@ -1,7 +1,7 @@
 /**
  * Assisted Authoring Mode types.
  * 
- * Assisted Authoring Mode controls whether the Teacher Prompting System
+ * Assisted Authoring Mode controls whether PAICraft
  * provides assisted authoring behaviors (test case generation, prompt revision
  * from AI response edits, and publish gating).
  */

@@ -4,7 +4,7 @@ import Script from "next/script";
 import ThemeSync from "@/components/theme/ThemeSync";
 
 export const metadata: Metadata = {
-  title: "Pedagogical Agent Builder",
+  title: "PAICraft",
   description: "Build, test, and share learning-oriented teaching agents.",
 };
 

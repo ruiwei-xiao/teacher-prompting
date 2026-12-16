@@ -16,7 +16,7 @@ function getHintFactorySystemPrompt(appId?: string) {
       : "";
 
   return [
-    "You are the Pedagogical Agent Builder.",
+    "You are PAICraft.",
     "Help the user improve prompts, iterate on app behavior, and think through better instructional scaffolds.",
     "Be concise, practical, and collaborative.",
     "When useful, propose concrete wording edits or next-step experiments.",
@@ -47,7 +47,7 @@ export default function LeftChat({
       {
         role: "assistant",
         content:
-          "Welcome to the Pedagogical Agent Builder. I'm here to help you develop ideas or iterate on your prompts.\n\nWould you consider yourself a beginner, intermediate, or advanced user?",
+          "Welcome to PAICraft. I'm here to help you develop ideas or iterate on your prompts.\n\nWould you consider yourself a beginner, intermediate, or advanced user?",
       },
     ]);
   }, [appId]);
@@ -170,7 +170,7 @@ export default function LeftChat({
           <span className="text-xs text-slate-500 dark:text-zinc-400">{modelLabel}</span>
         </div>
         <h2 className="mt-2 text-base font-semibold text-slate-900 dark:text-zinc-100">
-          Pedagogical Agent Builder
+          PAICraft
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-zinc-300">
           Ask for prompt feedback, iteration ideas, and follow-up questions about
@@ -190,7 +190,7 @@ export default function LeftChat({
         {messages.map((m, i) => (
           <div key={i}>
             <div className="mb-1 text-xs text-slate-400 dark:text-zinc-500">
-              {m.role === "user" ? "You" : "Pedagogical Agent Builder"}
+              {m.role === "user" ? "You" : "PAICraft"}
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-800 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100">
