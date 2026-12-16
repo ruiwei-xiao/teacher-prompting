@@ -46,14 +46,14 @@ export type InstructionDocTab = 'prompt' | 'templates' | 'testing';
 
 const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string }[] = [
   {
-    id: 'prompt',
-    label: 'Prompt',
-    hint: 'Write the instructions your bot follows. Attach files as reference.',
-  },
-  {
     id: 'templates',
     label: 'Template Library',
     hint: 'Pick a teaching template to add to your prompt.',
+  },
+  {
+    id: 'prompt',
+    label: 'Prompt',
+    hint: 'Write the instructions your bot follows. Attach files as reference.',
   },
   {
     id: 'testing',
@@ -360,7 +360,7 @@ export default function InstructionDoc({
   externalPromptRevision?: number | null;
   externalPrompt?: string | null;
   // When onTabChange is given (and not read-only), the panel shows
-  // Prompt / Template Library / Testing tabs instead of the single prompt view.
+  // Template Library / Prompt / Testing tabs instead of the single prompt view.
   activeTab?: InstructionDocTab;
   onTabChange?: (tab: InstructionDocTab) => void;
   testingPanel?: ReactNode;
@@ -800,7 +800,7 @@ export default function InstructionDoc({
                     aria-selected={selected}
                     onClick={() => onTabChange?.(tab.id)}
                     className={[
-                      '-mb-px rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                      '-mb-px whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors',
                       selected
                         ? 'border-emerald-500 text-slate-900 dark:border-emerald-400 dark:text-zinc-50'
                         : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200',
