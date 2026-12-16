@@ -548,7 +548,7 @@ async function main(): Promise<void> {
   );
   assert(
     gridSource.includes("Open bot") &&
-      gridSource.includes("hover-ok:from-sky-600") &&
+      gridSource.includes("hover-ok:bg-sky-700") &&
       gridSource.includes("hover-ok:bg-slate-50") &&
       gridSource.includes("hover-ok:bg-rose-100"),
     "bot card actions show hover feedback"

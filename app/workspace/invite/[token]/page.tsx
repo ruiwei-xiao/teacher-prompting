@@ -10,7 +10,7 @@ export default function WorkspaceInviteJoinPage() {
 
   return (
     <AppShell>
-      <main className="flex-1 bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 dark:from-zinc-950 dark:via-zinc-900 dark:to-emerald-950/20">
+      <main className="flex-1 bg-slate-50 dark:bg-zinc-950">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           {token ? (
             <InviteJoinLanding token={token} />

@@ -264,7 +264,7 @@ export default function AppGrid({
         <button
           type="button"
           onClick={() => router.push("/create")}
-          className="pressable inline-flex h-11 items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color,box-shadow] duration-200 hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-700"
+          className="pressable inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color,box-shadow] duration-200 hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-700"
         >
           Create new bot
         </button>
@@ -297,7 +297,7 @@ export default function AppGrid({
           ))}
         </div>
       ) : (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-none">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-none">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">No bots yet</h3>
           <p className="mt-2 text-sm text-slate-600 dark:text-zinc-300">
             Create your first bot to start designing prompts, previewing
@@ -306,7 +306,7 @@ export default function AppGrid({
           <button
             type="button"
             onClick={() => router.push("/create")}
-            className="pressable mt-5 inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color] duration-200 hover:from-sky-600 hover:to-sky-700"
+            className="pressable mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color] duration-200 hover:bg-sky-700"
           >
             Create your first bot
           </button>

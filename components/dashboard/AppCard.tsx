@@ -71,9 +71,9 @@ export default function AppCard({
   return (
     <div
       className={[
-        "flex h-full flex-col rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-[box-shadow,border-color] hover:shadow-[0_16px_40px_rgba(15,23,42,0.09)]",
-        "dark:border-zinc-500/80 dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgba(148,163,184,0.22),0_4px_28px_-6px_rgba(56,189,248,0.2),0_14px_44px_-14px_rgba(14,165,233,0.08)]",
-        "dark:hover:border-sky-400/40 dark:hover:shadow-[0_0_0_1px_rgba(125,211,252,0.3),0_8px_36px_-4px_rgba(56,189,248,0.26),0_22px_56px_-12px_rgba(14,165,233,0.14)]",
+        "flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300",
+        "dark:border-zinc-500/80 dark:bg-zinc-800",
+        "dark:hover:border-sky-400/40",
       ].join(" ")}
     >
       <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
@@ -108,7 +108,7 @@ export default function AppCard({
         <button
           type="button"
           onClick={onOpen}
-          className="pressable inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color] duration-200 hover:from-sky-600 hover:to-sky-700"
+          className="pressable inline-flex h-10 items-center justify-center rounded-lg bg-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color] duration-200 hover:bg-sky-700"
         >
           {ctaLabel}
         </button>
@@ -116,7 +116,7 @@ export default function AppCard({
           <button
             type="button"
             onClick={onActivity}
-            className="pressable inline-flex h-11 items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color] duration-200 hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover:border-sky-400/35 dark:hover:bg-zinc-900"
+            className="pressable inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color] duration-200 hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover:border-sky-400/35 dark:hover:bg-zinc-900"
           >
             Activity
           </button>
@@ -127,7 +127,7 @@ export default function AppCard({
             onClick={onShare}
             disabled={shareDisabled}
             title={shareDisabled ? "Publish this bot before sharing." : undefined}
-            className="pressable inline-flex h-11 items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color] duration-200 hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-300 disabled:hover:bg-white dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover:border-sky-400/35 dark:hover:bg-zinc-900 disabled:dark:hover:bg-zinc-900/85"
+            className="pressable inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition-[colors,border-color,background-color] duration-200 hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-300 disabled:hover:bg-white dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover:border-sky-400/35 dark:hover:bg-zinc-900 disabled:dark:hover:bg-zinc-900/85"
           >
             Share
           </button>

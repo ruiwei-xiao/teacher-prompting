@@ -344,7 +344,7 @@ export default function StarredBotGrid() {
           })}
         </div>
       ) : (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-none">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-none">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
             No starred bots yet
           </h3>
@@ -355,7 +355,7 @@ export default function StarredBotGrid() {
           <button
             type="button"
             onClick={() => router.push(MY_BOTS_HREF)}
-            className="pressable mt-5 inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color] duration-200 hover:from-sky-600 hover:to-sky-700"
+            className="pressable mt-5 inline-flex h-10 items-center justify-center rounded-lg bg-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color] duration-200 hover:bg-sky-700"
           >
             Go to My bots
           </button>

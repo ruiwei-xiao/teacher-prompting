@@ -30,8 +30,8 @@ export default function ChatPrivacyControls({
             "pressable relative h-6 w-11 shrink-0 rounded-full border-2",
             "transition-[background-color,border-color] duration-[var(--duration-press)] ease-[var(--ease-out)]",
             sharing
-              ? "border-sky-200 bg-sky-400"
-              : "border-rose-200/80 bg-rose-100",
+              ? "border-sky-600 bg-sky-600"
+              : "border-slate-300 bg-slate-200",
             "disabled:cursor-wait",
           ].join(" ")}
         >

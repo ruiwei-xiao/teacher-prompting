@@ -92,7 +92,7 @@ export default function CreateAppPage() {
 
   return (
     <AppShell>
-      <main className="flex-1 bg-gradient-to-br from-rose-50 via-emerald-50 to-pink-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+      <main className="flex-1 bg-slate-50 dark:bg-zinc-950">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <section className="min-w-0">
             <h1 className="text-3xl font-bold text-slate-900 md:text-4xl dark:text-zinc-100">

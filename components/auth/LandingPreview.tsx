@@ -149,7 +149,7 @@ function WindowFrame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/70 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/30">
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/30">
       <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800/60">
         <span className="h-2 w-2 rounded-full bg-red-300" />
         <span className="h-2 w-2 rounded-full bg-amber-300" />
@@ -238,14 +238,14 @@ function InstructorCard({ tick }: { tick: number }) {
               )}
             </div>
             {showSuggestion && (
-              <div className="landing-preview-msg flex items-start gap-2 rounded-md border border-violet-200 bg-violet-50 p-2 dark:border-violet-800 dark:bg-violet-950/40">
+              <div className="landing-preview-msg flex items-start gap-2 rounded-md border border-sky-200 bg-sky-50 p-2 dark:border-sky-800 dark:bg-sky-950/40">
                 <div className="min-w-0 flex-1 text-[11px] text-slate-700 dark:text-zinc-200">
-                  <span className="font-semibold text-violet-700 dark:text-violet-300">
+                  <span className="font-semibold text-sky-700 dark:text-sky-300">
                     ✦ Suggestion:{" "}
                   </span>
                   {SUGGESTION}
                 </div>
-                <span className="shrink-0 rounded bg-violet-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
+                <span className="shrink-0 rounded bg-sky-600 px-1.5 py-0.5 text-[10px] font-medium text-white">
                   Apply
                 </span>
               </div>

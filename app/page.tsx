@@ -15,7 +15,7 @@ export default async function DashboardPage({
 
   if (!session?.user) {
     return (
-      <main className="flex min-h-screen flex-col bg-gradient-to-br from-slate-50 via-white to-sky-50 lg:flex-row dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+      <main className="flex min-h-screen flex-col bg-slate-50 lg:flex-row dark:bg-zinc-950">
         <section className="order-2 flex flex-1 items-center justify-center px-4 py-10 sm:px-8 lg:px-12">
           <div className="w-full max-w-3xl">
             <LandingPreview />
@@ -52,12 +52,12 @@ export default async function DashboardPage({
 
   return (
     <AppShell>
-      <main className="flex-1 bg-gradient-to-br from-slate-50 via-white to-emerald-50/40 dark:from-zinc-950 dark:via-zinc-900 dark:to-emerald-950/20">
+      <main className="flex-1 bg-slate-50 dark:bg-zinc-950">
         <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-10 sm:px-6 lg:px-8">
           <div className="w-full min-w-0 py-6">
             <section className="w-full">
               <div className="text-center">
-                <h1 className="type-display text-4xl text-slate-900 md:text-5xl dark:text-zinc-100">
+                <h1 className="type-display text-3xl text-slate-900 dark:text-zinc-100">
                   Build and manage your tutoring bots
                 </h1>
                 <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 md:text-lg dark:text-zinc-300">

@@ -41,7 +41,7 @@ export default function SignInPanel({
       className={[
         variant === "plain"
           ? "w-full max-w-md"
-          : "w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-sm",
+          : "w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm",
         adaptive && variant !== "plain"
           ? "dark:border-zinc-700 dark:bg-zinc-900"
           : "",

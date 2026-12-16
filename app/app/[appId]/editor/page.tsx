@@ -713,7 +713,7 @@ export default function EditorPage({
         </div>
       )}
       {forkedFromProjectName && (
-        <div className="mb-3 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-100">
+        <div className="mb-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">
           Forked from{" "}
           <span className="font-semibold">{forkedFromProjectName}</span>
           {forkedFromAuthorName ? ` by ${forkedFromAuthorName}` : ""}.

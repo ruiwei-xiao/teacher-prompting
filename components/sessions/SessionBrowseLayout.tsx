@@ -36,13 +36,13 @@ export default function SessionBrowseLayout({
     >
       <section
         aria-label="Sessions"
-        className="flex min-h-0 max-h-[38%] flex-col overflow-hidden rounded-[1.35rem] border border-slate-200 bg-white lg:max-h-none lg:w-72 lg:shrink-0 dark:border-zinc-600 dark:bg-zinc-900"
+        className="flex min-h-0 max-h-[38%] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white lg:max-h-none lg:w-72 lg:shrink-0 dark:border-zinc-600 dark:bg-zinc-900"
       >
         <div className="min-h-0 flex-1 overflow-y-auto p-1.5">{list}</div>
       </section>
       <section
         aria-label="Transcript"
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[1.35rem] border border-slate-200 bg-white dark:border-zinc-600 dark:bg-zinc-900"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-zinc-600 dark:bg-zinc-900"
       >
         <div className="min-h-0 flex-1 overflow-y-auto">{detail}</div>
       </section>

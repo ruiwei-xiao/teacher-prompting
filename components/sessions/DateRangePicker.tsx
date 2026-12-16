@@ -158,7 +158,7 @@ export default function DateRangePicker({
           id={dialogId}
           role="dialog"
           aria-label="Select date range"
-          className="absolute left-0 z-50 mt-1.5 w-[18.5rem] rounded-2xl border border-slate-200 bg-white p-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-900"
+          className="absolute left-0 z-50 mt-1.5 w-[18.5rem] rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
         >
           <div className="mb-2 flex items-center justify-between gap-2">
             <button

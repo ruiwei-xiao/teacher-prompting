@@ -41,10 +41,10 @@ export default async function SharedWithMePage() {
 
   return (
     <AppShell>
-      <main className="flex-1 bg-gradient-to-br from-slate-50 via-white to-sky-50/40 dark:from-zinc-950 dark:via-zinc-900 dark:to-sky-950/20">
+      <main className="flex-1 bg-slate-50 dark:bg-zinc-950">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="py-6 text-center">
-            <h1 className="type-display text-4xl text-slate-900 md:text-5xl dark:text-zinc-100">
+            <h1 className="type-display text-3xl text-slate-900 dark:text-zinc-100">
               Shared with me
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-base text-slate-600 md:text-lg dark:text-zinc-300">
@@ -65,7 +65,7 @@ export default async function SharedWithMePage() {
                 <li key={item.appId}>
                   <Link
                     href={item.href}
-                    className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600"
+                    className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <h2 className="min-w-0 truncate text-base font-semibold text-slate-900 dark:text-zinc-100">

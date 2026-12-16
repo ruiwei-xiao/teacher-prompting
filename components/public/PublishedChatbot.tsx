@@ -346,21 +346,15 @@ export default function PublishedChatbot({
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-gradient-to-b from-amber-50 via-rose-50 to-sky-50 px-4 py-4 scheme-light">
-      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden rounded-[2rem] border-2 border-rose-100 bg-white shadow-[0_16px_48px_rgba(251,113,133,0.12)]">
-        <div className="shrink-0 bg-white px-6 py-4">
+    <div className="flex h-dvh flex-col overflow-hidden bg-slate-50 px-4 py-4 scheme-light">
+      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                   Published chatbot
                 </div>
-                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-rose-500">
-                  friendly mode
-                </span>
-                <span className="rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium text-amber-600">
-                  learn together
-                </span>
               </div>
               <h1 className="type-title mt-2 truncate text-2xl text-slate-900">
                 {appName}
@@ -389,14 +383,14 @@ export default function PublishedChatbot({
 
         <div
           ref={listRef}
-          className="scroll-fade-y flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-gradient-to-b from-white via-rose-50 to-sky-50 px-6 py-5"
+          className="scroll-fade-y flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-slate-50/60 px-6 py-5"
         >
           {visualizationMode && visualizationMode !== "spacing-testing" && (
             <div
               className={[
                 "border border-slate-200 bg-white shadow-sm",
                 visualFullscreen
-                  ? "fixed inset-4 z-50 flex flex-col overflow-hidden rounded-3xl"
+                  ? "fixed inset-4 z-50 flex flex-col overflow-hidden rounded-xl"
                   : "rounded-2xl",
               ].join(" ")}
             >
@@ -443,32 +437,27 @@ export default function PublishedChatbot({
               </div>
               <div className="flex items-end gap-2">
                 {message.role === "assistant" && (
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-rose-200 bg-rose-100 text-sm">
-                    🤖
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">
+                    AI
                   </div>
                 )}
                 <div
                   className={[
-                    "max-w-[85%] space-y-2 rounded-[1.5rem] border-2 px-4 py-3 text-[15px] leading-7 shadow-sm",
+                    "max-w-[85%] space-y-2 rounded-xl border px-4 py-2.5 text-[15px] leading-7",
                     message.role === "user"
-                      ? "border-sky-200 bg-sky-100/90 text-sky-950"
-                      : "border-rose-200 bg-white text-slate-800",
+                      ? "border-transparent bg-slate-800 text-white"
+                      : "border-slate-200 bg-white text-slate-800",
                   ].join(" ")}
                 >
                   {message.role === "user" && message.imageUrl ? (
                     <img
                       src={message.imageUrl}
                       alt="Your attachment"
-                      className="max-h-48 max-w-full rounded-xl border border-sky-300/80 object-contain"
+                      className="max-h-48 max-w-full rounded-lg border border-white/30 object-contain"
                     />
                   ) : null}
                   <ChatMessageBody content={message.content} />
                 </div>
-                {message.role === "user" && (
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-sky-200 bg-sky-100 text-sm">
-                    🙂 
-                  </div>
-                )}
               </div>
             </div>
           ))}
@@ -479,8 +468,8 @@ export default function PublishedChatbot({
                 {appName} buddy
               </div>
               <div className="flex items-end gap-2">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-rose-200 bg-rose-100 text-sm">
-                  🤖
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">
+                  AI
                 </div>
                 <VisualizationSurface
                   mode={visualizationMode}
@@ -496,41 +485,41 @@ export default function PublishedChatbot({
           )}
 
           {busy && (
-            <div className="w-fit rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700">
+            <div className="w-fit rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-500">
               Thinking...
             </div>
           )}
         </div>
 
-        <div className="shrink-0 bg-white px-6 py-4">
+        <div className="shrink-0 border-t border-slate-200 bg-white px-6 py-4">
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={composerLocked}
-              className="pressable h-11 rounded-2xl border border-amber-200 bg-amber-50 px-3 text-sm font-medium text-slate-700 hover-ok:bg-amber-100 disabled:opacity-50"
+              className="pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover-ok:bg-slate-50 hover-ok:text-slate-700 disabled:opacity-50"
               title="Upload file or image"
               aria-label="Upload file or image"
             >
-              <span aria-hidden="true">📃</span>
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M13.5 7.5l-5.3 5.3a1.8 1.8 0 01-2.5-2.5l5.6-5.6a3 3 0 014.2 4.2l-5.8 5.8a4.2 4.2 0 01-5.9-5.9l5.2-5.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
             <button
               type="button"
               onClick={toggleVoiceInput}
               disabled={composerLocked}
               className={[
-                "pressable h-11 w-11 rounded-2xl border text-slate-700 disabled:opacity-50",
+                "pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border disabled:opacity-50",
                 listening
-                  ? "border-red-300 bg-red-50 text-red-700"
-                  : "border-violet-200 bg-violet-50 hover-ok:bg-violet-100",
+                  ? "border-red-300 bg-red-50 text-red-600"
+                  : "border-slate-200 text-slate-500 hover-ok:bg-slate-50 hover-ok:text-slate-700",
               ].join(" ")}
               title={listening ? "Stop voice input" : "Start voice input"}
               aria-label={listening ? "Stop voice input" : "Start voice input"}
             >
-              <span aria-hidden="true">🎙️</span>
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" strokeLinecap="round" /></svg>
             </button>
             <input
-              className="h-11 flex-1 rounded-2xl border border-rose-200 bg-white px-4 text-slate-800 placeholder:text-slate-400"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400"
               placeholder={
                 listening ? "Listening..." : "Message, voice, file, or image"
               }
@@ -543,7 +532,7 @@ export default function PublishedChatbot({
               type="button"
               onClick={() => void send()}
               disabled={composerLocked}
-              className="pressable h-11 rounded-2xl bg-gradient-to-r from-rose-400 to-orange-400 px-5 font-medium text-white shadow-sm hover-ok:brightness-105 disabled:opacity-50"
+              className="pressable h-11 shrink-0 rounded-lg bg-sky-600 px-5 font-medium text-white hover-ok:bg-sky-700 disabled:opacity-50"
             >
               Send
             </button>
@@ -557,7 +546,7 @@ export default function PublishedChatbot({
           />
           {attachedFileName && (
             <div className="mt-2 flex items-center gap-2 text-xs text-slate-600">
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1">
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
                 Attached: {attachedFileName}
               </span>
               <button
@@ -574,7 +563,7 @@ export default function PublishedChatbot({
           )}
           {attachedImageName && attachedImageUrl && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
-              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1">
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1">
                 Image: {attachedImageName}
               </span>
               <img

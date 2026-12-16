@@ -144,7 +144,7 @@ export default function PeerBotPreview({
             type="button"
             onClick={() => void handleDuplicate()}
             disabled={duplicating}
-            className="pressable inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color,opacity] duration-200 hover:from-sky-600 hover:to-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="pressable inline-flex h-10 items-center justify-center rounded-lg bg-sky-600 px-5 text-sm font-medium text-white shadow-sm transition-[background-color,opacity] duration-200 hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {duplicating ? "Duplicating…" : "Duplicate into My bots"}
           </button>

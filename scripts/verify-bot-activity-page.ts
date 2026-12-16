@@ -101,8 +101,8 @@ async function main() {
           "link back to editor"
         );
         assert(
-          source.includes("bg-gradient-to-br"),
-          "gradient background like starred/activity hub"
+          source.includes("bg-slate-50"),
+          "flat page background like starred/activity hub"
         );
         assert(
           !source.includes('"use client"'),

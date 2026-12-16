@@ -60,7 +60,7 @@ export default function CommunityGallery({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-none md:flex-row md:items-end md:justify-between">
         <div className="grid gap-4 md:grid-cols-3">
           <label className="text-sm text-slate-700 dark:text-zinc-300">
             <span className="mb-1 block font-medium">Template</span>
@@ -118,16 +118,16 @@ export default function CommunityGallery({
             <div
               key={app.id}
               className={[
-                "flex h-full flex-col rounded-[2rem] border border-slate-200 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.06)] transition-[box-shadow,border-color] hover:shadow-[0_16px_40px_rgba(15,23,42,0.09)]",
-                "dark:border-zinc-500/80 dark:bg-zinc-800 dark:shadow-[0_0_0_1px_rgba(148,163,184,0.22),0_4px_28px_-6px_rgba(56,189,248,0.2),0_14px_44px_-14px_rgba(14,165,233,0.08)]",
-                "dark:hover:border-sky-400/40 dark:hover:shadow-[0_0_0_1px_rgba(125,211,252,0.3),0_8px_36px_-4px_rgba(56,189,248,0.26),0_22px_56px_-12px_rgba(14,165,233,0.14)]",
+                "flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300",
+                "dark:border-zinc-500/80 dark:bg-zinc-800",
+                "dark:hover:border-sky-400/40",
               ].join(" ")}
             >
               <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-zinc-400">
                 <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 font-medium uppercase tracking-wide text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-200">
                   Published
                 </span>
-                <span className="inline-flex rounded-full bg-violet-100 px-2.5 py-1 font-medium text-violet-700 dark:bg-violet-950/80 dark:text-violet-200">
+                <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-700 dark:bg-zinc-800 dark:text-zinc-200">
                   {app.template}
                 </span>
                 <span className="inline-flex rounded-full bg-sky-100 px-2.5 py-1 font-medium text-sky-700 dark:bg-sky-950/80 dark:text-sky-200">
@@ -168,14 +168,14 @@ export default function CommunityGallery({
               <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5 dark:border-zinc-600/60">
                 <Link
                   href={`/chat/${app.publicSlug}`}
-                  className="inline-flex h-11 items-center justify-center rounded-2xl bg-gradient-to-r from-sky-500 to-sky-600 px-5 text-sm font-medium text-white shadow-sm transition hover:translate-y-[-1px] hover:from-sky-600 hover:to-sky-700"
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-sky-600 px-5 text-sm font-medium text-white shadow-sm transition hover:bg-sky-700"
                 >
                   Open chatbot
                 </Link>
                 {app.projectShareSlug && (
                   <Link
                     href={`/project/${app.projectShareSlug}`}
-                    className="inline-flex h-11 items-center justify-center rounded-2xl border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition hover:translate-y-[-1px] hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover:border-sky-400/35 dark:hover:bg-zinc-900"
+                    className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-5 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-500/70 dark:bg-zinc-900/85 dark:text-zinc-100 dark:hover:border-sky-400/35 dark:hover:bg-zinc-900"
                   >
                     View project
                   </Link>
@@ -185,7 +185,7 @@ export default function CommunityGallery({
           ))}
         </div>
       ) : (
-        <div className="rounded-[2rem] border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-none">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-none">
           <h3 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
             No bots match these filters
           </h3>

@@ -57,9 +57,9 @@ body {
 
 /* Display headings — tighter tracking/leading at large sizes */
 .type-display {
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 
 .type-title {
