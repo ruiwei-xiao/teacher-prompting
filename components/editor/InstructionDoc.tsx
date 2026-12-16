@@ -42,7 +42,7 @@ import {
   isDefaultInstructionPrompt,
 } from '@/lib/prompt-defaults';
 
-export type InstructionDocTab = 'prompt' | 'strategies' | 'testing';
+export type InstructionDocTab = 'prompt' | 'templates' | 'testing';
 
 const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string }[] = [
   {
@@ -51,9 +51,9 @@ const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string
     hint: 'Write the instructions your bot follows. Attach files as reference.',
   },
   {
-    id: 'strategies',
-    label: 'Strategies',
-    hint: 'Pick a teaching strategy to add to your prompt.',
+    id: 'templates',
+    label: 'Template Library',
+    hint: 'Pick a teaching template to add to your prompt.',
   },
   {
     id: 'testing',
@@ -360,7 +360,7 @@ export default function InstructionDoc({
   externalPromptRevision?: number | null;
   externalPrompt?: string | null;
   // When onTabChange is given (and not read-only), the panel shows
-  // Prompt / Strategies / Testing tabs instead of the single prompt view.
+  // Prompt / Template Library / Testing tabs instead of the single prompt view.
   activeTab?: InstructionDocTab;
   onTabChange?: (tab: InstructionDocTab) => void;
   testingPanel?: ReactNode;
@@ -794,7 +794,7 @@ export default function InstructionDoc({
                 return (
                   <button
                     key={tab.id}
-                    ref={tab.id === 'strategies' ? spotlightAgentRef : undefined}
+                    ref={tab.id === 'templates' ? spotlightAgentRef : undefined}
                     type="button"
                     role="tab"
                     aria-selected={selected}
@@ -1012,7 +1012,7 @@ export default function InstructionDoc({
         </div>
       </div>
 
-      {tabsEnabled && activeTab === 'strategies' && (
+      {tabsEnabled && activeTab === 'templates' && (
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           <div className="grid gap-3 sm:grid-cols-2">
             {TEACHING_AGENT_TEMPLATES.map((t) => (

@@ -186,7 +186,7 @@ export function useLivePrompt({
     };
   }, [appId, enabled, textareaRef]);
 
-  // Push local edits (typing, inserted strategies, applied suggestions).
+  // Push local edits (typing, inserted templates, applied suggestions).
   useEffect(() => {
     const ytext = ytextRef.current;
     if (!ytext) return;
