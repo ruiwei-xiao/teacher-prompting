@@ -23,7 +23,15 @@ import {
   buildTeacherPromptAttachmentBlock,
   TEACHER_PROMPT_ATTACHMENT_ACCEPT,
 } from '@/lib/chat-input/client';
-import { VISIBLE_TEACHING_AGENT_TEMPLATES } from '@/lib/prompt-builder/teaching-agent-templates';
+import {
+  TEACHING_AGENT_TEMPLATES,
+  VISIBLE_TEACHING_AGENT_TEMPLATES,
+  type TeachingAgentTemplate,
+} from '@/lib/prompt-builder/teaching-agent-templates';
+import {
+  applyTemplateToPrompt,
+  findSelectedTemplateId,
+} from '@/lib/prompt-builder/template-selection';
 import {
   readOwnerAppRecord,
   readResponseError,
@@ -48,7 +56,7 @@ const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string
   {
     id: 'templates',
     label: 'Template Library',
-    hint: 'Pick a teaching template to add to your prompt.',
+    hint: 'Pick one teaching template as the starting point. You can switch it later.',
   },
   {
     id: 'prompt',
@@ -346,6 +354,7 @@ export default function InstructionDoc({
   activeTab = 'prompt',
   onTabChange,
   testingPanel,
+  onInitialTemplateState,
 }: {
   appId?: string;
   readOnly?: boolean;
@@ -364,12 +373,19 @@ export default function InstructionDoc({
   activeTab?: InstructionDocTab;
   onTabChange?: (tab: InstructionDocTab) => void;
   testingPanel?: ReactNode;
+  /** Called once after the prompt loads: whether it already has a template. */
+  onInitialTemplateState?: (hasTemplate: boolean) => void;
 }) {
   const tabsEnabled = Boolean(onTabChange) && !readOnly;
   const params = useParams<{ appId: string }>();
   const appId = appIdProp || params?.appId || '';
   const [value, setValue] = useState<string>(DEFAULT_PROMPT);
   const [hydrated, setHydrated] = useState(false);
+  const [templateUndo, setTemplateUndo] = useState<{ prompt: string; message: string } | null>(null);
+  const [previewTemplate, setPreviewTemplate] = useState<TeachingAgentTemplate | null>(null);
+  const initialTemplateReportedRef = useRef(false);
+  const onInitialTemplateStateRef = useRef(onInitialTemplateState);
+  onInitialTemplateStateRef.current = onInitialTemplateState;
   const [highlightPrompt, setHighlightPrompt] = useState(false);
   const [applyConfirmation, setApplyConfirmation] = useState(false);
   const [diffPreviewLines, setDiffPreviewLines] = useState<PromptDiffLine[]>([]);
@@ -479,6 +495,52 @@ export default function InstructionDoc({
       });
     },
     [appId, readOnly]
+  );
+
+  const selectedTemplateId = useMemo(
+    () => findSelectedTemplateId(value, TEACHING_AGENT_TEMPLATES),
+    [value]
+  );
+  const selectedTemplate = TEACHING_AGENT_TEMPLATES.find((t) => t.id === selectedTemplateId) ?? null;
+
+  useEffect(() => {
+    if (!hydrated || initialTemplateReportedRef.current) return;
+    initialTemplateReportedRef.current = true;
+    onInitialTemplateStateRef.current?.(Boolean(selectedTemplateId));
+  }, [hydrated, selectedTemplateId]);
+
+  const replacePromptText = useCallback(
+    (next: string) => {
+      valueRef.current = next;
+      setValue(next);
+      setDiffPreviewLines([]);
+      setDiffSummary('');
+      savePromptText(next, appId);
+    },
+    [appId]
+  );
+
+  const chooseTemplate = useCallback(
+    (template: TeachingAgentTemplate | null) => {
+      if (readOnly) return;
+      const current = valueRef.current;
+      const currentId = findSelectedTemplateId(current, TEACHING_AGENT_TEMPLATES);
+      if (template && template.id === currentId) return;
+      const placeholder = !current.trim() || isDefaultInstructionPrompt(current);
+      const next = applyTemplateToPrompt(current, template, TEACHING_AGENT_TEMPLATES, placeholder);
+      if (next === current) return;
+      replacePromptText(next);
+      const previous = TEACHING_AGENT_TEMPLATES.find((t) => t.id === currentId);
+      setTemplateUndo({
+        prompt: current,
+        message: template
+          ? previous
+            ? `Switched from ${previous.label} to ${template.label}.`
+            : `Added ${template.label} to your prompt.`
+          : `Removed ${previous?.label ?? 'the template'} from your prompt.`,
+      });
+    },
+    [readOnly, replacePromptText]
   );
 
   const promptHint = useMemo(
@@ -786,31 +848,49 @@ export default function InstructionDoc({
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       {tabsEnabled ? (
-        <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-4 pt-3 dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-4 pt-2 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex items-center justify-between gap-3">
-            <div role="tablist" aria-label="Bot setup" className="flex gap-1">
-              {INSTRUCTION_DOC_TABS.map((tab) => {
+            <ol role="tablist" aria-label="Bot setup steps" className="flex items-center gap-1 pb-2">
+              {INSTRUCTION_DOC_TABS.map((tab, index) => {
                 const selected = activeTab === tab.id;
+                const done = tab.id === 'templates' && Boolean(selectedTemplateId) && !selected;
                 return (
-                  <button
-                    key={tab.id}
-                    ref={tab.id === 'templates' ? spotlightAgentRef : undefined}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => onTabChange?.(tab.id)}
-                    className={[
-                      '-mb-px whitespace-nowrap rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors',
-                      selected
-                        ? 'border-slate-900 text-slate-900 dark:border-zinc-100 dark:text-zinc-50'
-                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200',
-                    ].join(' ')}
-                  >
-                    {tab.label}
-                  </button>
+                  <li key={tab.id} className="flex items-center gap-1">
+                    {index > 0 && (
+                      <span aria-hidden className="h-px w-5 bg-slate-300 dark:bg-zinc-700" />
+                    )}
+                    <button
+                      ref={tab.id === 'templates' ? spotlightAgentRef : undefined}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      aria-label={`Step ${index + 1}: ${tab.label}`}
+                      onClick={() => onTabChange?.(tab.id)}
+                      className={[
+                        'flex items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1 pr-3 text-sm font-medium transition-colors',
+                        selected
+                          ? 'bg-white text-slate-900 ring-1 ring-slate-300 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700'
+                          : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold',
+                          selected
+                            ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+                            : done
+                              ? 'bg-sky-600 text-white'
+                              : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300',
+                        ].join(' ')}
+                      >
+                        {done ? '✓' : index + 1}
+                      </span>
+                      {tab.label}
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ol>
             <div className="mb-2 flex shrink-0 items-center gap-3">
               <LivePresence
                 status={livePrompt.status}
@@ -1014,29 +1094,89 @@ export default function InstructionDoc({
 
       {tabsEnabled && activeTab === 'templates' && (
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t) => (
+          {templateUndo ? (
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+              <span>{templateUndo.message}</span>
               <button
-                key={t.id}
                 type="button"
                 onClick={() => {
-                  insertIntoPrompt(t.body);
-                  onTabChange?.('prompt');
+                  replacePromptText(templateUndo.prompt);
+                  setTemplateUndo(null);
                 }}
-                className="flex flex-col rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500"
+                className="shrink-0 font-medium text-sky-700 hover:underline dark:text-sky-400"
               >
-                <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
-                  {t.label}
-                </span>
-                <p className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
-                  {t.description}
-                </p>
-                <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
-                <span className="mt-3 text-xs font-medium text-sky-700 dark:text-sky-400">
-                  Add to prompt
-                </span>
+                Undo
               </button>
-            ))}
+            </div>
+          ) : selectedTemplate ? (
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+              <span>
+                Using <span className="font-medium text-slate-900 dark:text-zinc-100">{selectedTemplate.label}</span>.
+                Pick another to switch.
+              </span>
+              <button
+                type="button"
+                onClick={() => chooseTemplate(null)}
+                className="shrink-0 font-medium text-slate-500 hover:text-slate-800 hover:underline dark:text-zinc-400"
+              >
+                Remove template
+              </button>
+            </div>
+          ) : null}
+          <div role="radiogroup" aria-label="Teaching template" className="grid gap-3 sm:grid-cols-2">
+            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t) => {
+              const chosen = t.id === selectedTemplateId;
+              return (
+                <div
+                  key={t.id}
+                  className={[
+                    'group relative flex flex-col overflow-hidden rounded-xl border bg-white transition dark:bg-zinc-900',
+                    chosen
+                      ? 'border-sky-600 ring-1 ring-sky-600 dark:border-sky-500 dark:ring-sky-500'
+                      : 'border-slate-200 hover:border-slate-400 dark:border-zinc-700 dark:hover:border-zinc-500',
+                  ].join(' ')}
+                >
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={chosen}
+                    onClick={() => chooseTemplate(t)}
+                    className="flex flex-1 flex-col text-left"
+                  >
+                    <TemplateThumbnail template={t} />
+                    <span className="flex flex-1 flex-col p-4">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
+                          {t.label}
+                        </span>
+                        <span
+                          aria-hidden
+                          className={[
+                            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                            chosen
+                              ? 'border-sky-600 bg-sky-600'
+                              : 'border-slate-300 bg-white dark:border-zinc-600 dark:bg-zinc-900',
+                          ].join(' ')}
+                        >
+                          {chosen && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                        </span>
+                      </span>
+                      <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
+                        {t.description}
+                      </span>
+                      <TemplateAudience audience={t.audience} intendedUser={t.intendedUser} />
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTemplate(t)}
+                    className="absolute right-2 top-2 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-slate-700 opacity-0 shadow-sm transition hover:bg-slate-50 focus:opacity-100 group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  >
+                    Preview
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1050,6 +1190,22 @@ export default function InstructionDoc({
         >
           {testingPanel}
         </div>
+      )}
+
+      {previewTemplate && (
+        <TemplatePreviewDialog
+          template={previewTemplate}
+          selected={previewTemplate.id === selectedTemplateId}
+          onUse={() => {
+            chooseTemplate(previewTemplate);
+            setPreviewTemplate(null);
+          }}
+          onClose={() => setPreviewTemplate(null)}
+        />
+      )}
+
+      {tabsEnabled && (
+        <StepNav activeTab={activeTab ?? 'prompt'} onTabChange={onTabChange} />
       )}
 
       {templateModalOpen && !readOnly ? (
@@ -1195,6 +1351,176 @@ function TemplateAudience({
         <span className="font-medium text-slate-700 dark:text-zinc-200">Intended user:</span>{' '}
         {intendedUser}
       </span>
+    </div>
+  );
+}
+
+function StepNav({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: InstructionDocTab;
+  onTabChange?: (tab: InstructionDocTab) => void;
+}) {
+  const index = INSTRUCTION_DOC_TABS.findIndex((tab) => tab.id === activeTab);
+  const previous = index > 0 ? INSTRUCTION_DOC_TABS[index - 1] : null;
+  const next = index < INSTRUCTION_DOC_TABS.length - 1 ? INSTRUCTION_DOC_TABS[index + 1] : null;
+  return (
+    <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-2 dark:border-zinc-800 dark:bg-zinc-950">
+      {previous ? (
+        <button
+          type="button"
+          onClick={() => onTabChange?.(previous.id)}
+          className="rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        >
+          ← Back: {previous.label}
+        </button>
+      ) : (
+        <span />
+      )}
+      <span className="text-xs text-slate-400 dark:text-zinc-500">
+        Step {index + 1} of {INSTRUCTION_DOC_TABS.length}
+      </span>
+      {next ? (
+        <button
+          type="button"
+          onClick={() => onTabChange?.(next.id)}
+          className="rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-700"
+        >
+          Next: {next.label} →
+        </button>
+      ) : (
+        <span />
+      )}
+    </div>
+  );
+}
+
+/** A short sample conversation, so each card shows what the bot feels like. */
+function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
+  const chat = template.sampleChat ?? [];
+  return (
+    <span
+      aria-hidden
+      className="relative block h-40 overflow-hidden border-b border-slate-200 bg-slate-50 px-3 pt-2 dark:border-zinc-800 dark:bg-zinc-800/50"
+    >
+      <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+        Sample chat
+      </span>
+      <span className="flex flex-col gap-1.5">
+        {chat.map((turn, index) => (
+          <span
+            key={index}
+            className={[
+              'max-w-[85%] rounded-lg px-2.5 py-1.5 text-[11px] leading-snug',
+              turn.from === 'user'
+                ? 'self-end rounded-br-sm bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
+                : 'self-start rounded-bl-sm border border-slate-200 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
+            ].join(' ')}
+          >
+            {turn.text}
+          </span>
+        ))}
+      </span>
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-50 to-transparent dark:from-zinc-800/60" />
+    </span>
+  );
+}
+
+function TemplatePreviewDialog({
+  template,
+  selected,
+  onUse,
+  onClose,
+}: {
+  template: TeachingAgentTemplate;
+  selected: boolean;
+  onUse: () => void;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 dark:bg-black/55"
+      role="presentation"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Preview ${template.label}`}
+        onClick={(event) => event.stopPropagation()}
+        className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
+          <div>
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50">{template.label}</h3>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-zinc-400">{template.description}</p>
+            <TemplateAudience audience={template.audience} intendedUser={template.intendedUser} />
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close preview"
+            className="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
+          >
+            ✕
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 px-5 py-4 dark:bg-zinc-950">
+          {template.sampleChat?.length ? (
+            <>
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                Sample conversation
+              </p>
+              <div className="mb-4 flex flex-col gap-2">
+                {template.sampleChat.map((turn, index) => (
+                  <div
+                    key={index}
+                    className={[
+                      'max-w-[85%] rounded-lg px-3 py-2 text-sm leading-6',
+                      turn.from === 'user'
+                        ? 'self-end bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
+                        : 'self-start border border-slate-200 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
+                    ].join(' ')}
+                  >
+                    {turn.text}
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : null}
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+            Adds this to your prompt
+          </p>
+          <pre className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-4 font-sans text-sm leading-6 text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+            {template.body.trim()}
+          </pre>
+        </div>
+        <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-zinc-800">
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={onUse}
+            disabled={selected}
+            className="rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-60"
+          >
+            {selected ? 'Selected' : 'Use this template'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

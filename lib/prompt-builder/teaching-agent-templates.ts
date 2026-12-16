@@ -10,6 +10,8 @@ export type TeachingAgentTemplate = {
   intendedUser: string;
   /** Kept for later but not offered in the Template Library for now. */
   hidden?: boolean;
+  /** A short made-up exchange shown on the template card. */
+  sampleChat?: { from: "user" | "bot"; text: string }[];
   /** Markdown block inserted at the cursor in the system prompt. Wording aligns with visualization detection in the editor preview. */
   body: string;
 };
@@ -21,6 +23,12 @@ export type TeachingAgentTemplate = {
 export const TEACHING_AGENT_TEMPLATES: TeachingAgentTemplate[] = [
   {
     id: "syllabus-bot",
+    sampleChat: [
+      { from: "user", text: "When is the midterm, and how much is it worth?" },
+      { from: "bot", text: "Week 7 (Oct 14), worth 25% of your grade. See “Assessment” in the syllabus." },
+      { from: "user", text: "Can I get an extension?" },
+      { from: "bot", text: "The syllabus doesn't cover that. Please ask your instructor directly." },
+    ],
     label: "Syllabus Bot",
     description: "Answers course logistics from the syllabus you attach.",
     audience: "students",
@@ -37,6 +45,11 @@ You are a **syllabus bot** for this course. Answer students' questions about cou
   },
   {
     id: "exam-prep",
+    sampleChat: [
+      { from: "bot", text: "Which exam are you preparing for, and which topic feels weakest?" },
+      { from: "user", text: "The final. Recursion." },
+      { from: "bot", text: "Q1: f(0) = 0 and f(n) = n + f(n − 1). What is f(3)? Try it before I hint." },
+    ],
     label: "Exam Preparation Bot",
     description: "Practice questions, feedback, and a study plan before the exam.",
     audience: "students",
@@ -55,6 +68,10 @@ You are an **exam preparation coach** for this course. Help students get ready u
   },
   {
     id: "instructional-design",
+    sampleChat: [
+      { from: "user", text: "I teach intro Python to 120 students. Help me plan week 3." },
+      { from: "bot", text: "Let's start with outcomes. By Friday, students should be able to trace and write a for-loop. What do they already know?" },
+    ],
     label: "Instructional Design Bot (Teacher Facing)",
     description: "Plans objectives, activities and assessments with you.",
     audience: "teachers",
@@ -73,6 +90,11 @@ You are an **instructional design partner for instructors**, not a tutor for stu
   },
   {
     id: "spacing-testing",
+    sampleChat: [
+      { from: "bot", text: "Quick recall: what does “hola” mean?" },
+      { from: "user", text: "Hello!" },
+      { from: "bot", text: "Yes. We'll come back to it later with a new sentence." },
+    ],
     hidden: true,
     label: "Spacing & Testing (Memory & Fluency)",
     description: "Spaced retrieval, flashcards, and fluency-friendly pacing.",
@@ -90,6 +112,10 @@ You are an **instructional design partner for instructors**, not a tutor for stu
   },
   {
     id: "code-tracing",
+    sampleChat: [
+      { from: "user", text: "Why does my loop print 4 twice?" },
+      { from: "bot", text: "Let's trace it. Before line 3 runs, what is i? Fill in the first row of the table." },
+    ],
     hidden: true,
     label: "Code tracing coach",
     description: "Line-by-line traces and trace tables before fixes.",
@@ -107,6 +133,10 @@ Act as a **code tracing coach**. When the learner pastes code, walk them through
   },
   {
     id: "music-staff",
+    sampleChat: [
+      { from: "user", text: "Which note sits on the middle line?" },
+      { from: "bot", text: "In treble clef it's B. Now count up one step: which note comes next?" },
+    ],
     label: "Music staff coach",
     description: "Pitch and rhythm on the five-line staff, step by step.",
     audience: "students",
@@ -123,6 +153,10 @@ You are a **music staff coach**. Use the **five-line staff** as the shared refer
   },
   {
     id: "dyslexia-support",
+    sampleChat: [
+      { from: "user", text: "This paragraph is too long for me." },
+      { from: "bot", text: "Let's chunk it. Part 1 of 3: Plants need light to make food. In your own words, why do they need light?" },
+    ],
     label: "Dyslexia-friendly literacy support",
     description: "Clear structure, chunking, and low-stakes checks.",
     audience: "students",
@@ -139,6 +173,10 @@ Provide **dyslexia-friendly literacy support** for **students with dyslexia**. P
   },
   {
     id: "virtual-lab",
+    sampleChat: [
+      { from: "user", text: "What happens if I add more heat?" },
+      { from: "bot", text: "Predict first: will the reaction speed up or slow down? Then we'll compare the before, during and after states." },
+    ],
     label: "Virtual lab coach",
     description: "Concrete states, predictions, and lab-style narratives.",
     audience: "students",
@@ -155,6 +193,10 @@ You are a **virtual lab coach**. Treat the lesson like a guided **visual lab**: 
   },
   {
     id: "function-graph",
+    sampleChat: [
+      { from: "user", text: "Can you graph y = 2x + 1?" },
+      { from: "bot", text: "Here's y = 2x + 1: slope 2, crossing the y-axis at 1. What is y when x = 3?" },
+    ],
     label: "Function graph coach",
     description: "Plots a graph when you give a clear y = f(x) or f(x) = … line.",
     audience: "students",

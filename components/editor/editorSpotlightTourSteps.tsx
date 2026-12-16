@@ -103,7 +103,7 @@ export function editorSpotlightTourBody(step: number): ReactNode {
         <>
           The <strong className="font-medium text-slate-800 dark:text-zinc-200">Template Library</strong> tab is a{" "}
           <strong className="font-medium text-slate-800 dark:text-zinc-200">gallery of teaching templates</strong>:
-          browse cards, read short descriptions, and add a starter structure to the prompt instead of writing from zero.
+          step 1 of 3. Pick one template as your starting point (you can switch later), then edit it in step 2 and test it in step 3.
         </>
       );
     case 3:

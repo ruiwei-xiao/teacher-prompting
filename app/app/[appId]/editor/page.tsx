@@ -803,6 +803,9 @@ export default function EditorPage({
                   externalPrompt={externalPrompt?.text ?? null}
                   activeTab={editorTab}
                   onTabChange={setEditorTab}
+                  onInitialTemplateState={(hasTemplate) => {
+                    if (!hasTemplate) setEditorTab("templates");
+                  }}
                   testingPanel={
                     <div className="h-full">
                       {modeHydrated && !assistedAuthoringMode && (
