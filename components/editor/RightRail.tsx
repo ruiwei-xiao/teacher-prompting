@@ -122,7 +122,7 @@ export default function RightRail({
             active={settingsOpen}
             onClick={onOpenSettings}
             label="Settings"
-            hint="Model, API key, assisted mode"
+            hint="Model, assisted mode"
             describedBy={tooltip?.label === "Settings" ? tooltipId : undefined}
             onShowTooltip={showTooltip}
             onHideTooltip={hideTooltip}

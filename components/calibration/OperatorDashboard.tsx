@@ -6,7 +6,6 @@ import { lucideMd } from "./lucide";
 import { offeringGatePath, queueStatusLabel } from "@/lib/calibration-ui/gate";
 import {
   canConfirmManualMatch,
-  facilitatorKeyPatchBody,
   formatWaitDuration,
   matchPostBody,
   operateDashboardApiHref,
@@ -69,14 +68,8 @@ export default function OperatorDashboard({
   const [setup, setSetup] = useState(initial.setup);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [keyBusy, setKeyBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
-  const [keySource, setKeySource] = useState<"bot" | "custom">(
-    initial.setup.facilitatorKeySource
-  );
-  const [newApiKey, setNewApiKey] = useState("");
-
   const joinPath = offeringGatePath(offeringId);
   const [joinUrl, setJoinUrl] = useState(joinPath);
 
@@ -109,8 +102,6 @@ export default function OperatorDashboard({
     setQueueCount(parsed.view.queueCount);
     setLabels(parsed.view.labels);
     setSetup(parsed.view.setup);
-    setKeySource(parsed.view.setup.facilitatorKeySource);
-    setNewApiKey("");
   }
 
   async function copyJoinLink() {
@@ -120,40 +111,6 @@ export default function OperatorDashboard({
       window.setTimeout(() => setCopied(false), 1600);
     } catch {
       setError("Could not copy the join link");
-    }
-  }
-
-  const canSaveKey =
-    keySource === "bot"
-      ? setup.facilitatorKeySource === "custom"
-      : newApiKey.trim().length > 0;
-
-  async function handleSaveKey() {
-    setError("");
-    if (!canSaveKey) return;
-    setKeyBusy(true);
-    try {
-      const res = await fetch(operateDashboardApiHref(offeringId), {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(facilitatorKeyPatchBody(keySource, newApiKey)),
-      });
-      const body = await res.json().catch(() => ({}));
-      const parsed = parseDashboardResponse(res.status, body);
-      if (!parsed.ok) {
-        throw new Error(parsed.error);
-      }
-      setWaiters(parsed.view.waiters);
-      setTeams(parsed.view.teams);
-      setQueueCount(parsed.view.queueCount);
-      setLabels(parsed.view.labels);
-      setSetup(parsed.view.setup);
-      setKeySource(parsed.view.setup.facilitatorKeySource);
-      setNewApiKey("");
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to update API key");
-    } finally {
-      setKeyBusy(false);
     }
   }
 
@@ -235,8 +192,7 @@ export default function OperatorDashboard({
           Activity setup
         </h2>
         <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-          What learners see, plus the facilitator model. The API key is never
-          shown.
+          What learners see, plus the facilitator model.
         </p>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
@@ -264,58 +220,6 @@ export default function OperatorDashboard({
           <SetupFold title="Transcript excerpt" body={setup.transcriptExcerpt} />
         </div>
 
-        <fieldset className="mt-6 space-y-3 border-t border-slate-200 pt-4 dark:border-zinc-700">
-          <legend className="text-sm font-medium text-slate-800 dark:text-zinc-200">
-            Facilitator API key
-          </legend>
-          <p className="text-sm text-slate-600 dark:text-zinc-400">
-            {setup.facilitatorKeySource === "custom"
-              ? "A custom key is saved. Enter a new one to replace it, or switch back to the sample bot key."
-              : "Using the sample bot’s API key."}
-          </p>
-          <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700 dark:text-zinc-300">
-            <input
-              type="radio"
-              name="progress-facilitator-key"
-              className="mt-1"
-              checked={keySource === "bot"}
-              onChange={() => setKeySource("bot")}
-            />
-            <span>Use the sample bot&apos;s API key</span>
-          </label>
-          <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700 dark:text-zinc-300">
-            <input
-              type="radio"
-              name="progress-facilitator-key"
-              className="mt-1"
-              checked={keySource === "custom"}
-              onChange={() => setKeySource("custom")}
-            />
-            <span>Use a different API key</span>
-          </label>
-          {keySource === "custom" ? (
-            <input
-              type="password"
-              autoComplete="off"
-              value={newApiKey}
-              onChange={(e) => setNewApiKey(e.target.value)}
-              placeholder={
-                setup.facilitatorKeySource === "custom"
-                  ? "Enter a new key to replace the saved one"
-                  : "Provider API key for the facilitator model"
-              }
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-300 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:ring-emerald-700"
-            />
-          ) : null}
-          <button
-            type="button"
-            onClick={() => void handleSaveKey()}
-            disabled={!canSaveKey || keyBusy}
-            className="pressable inline-flex h-10 items-center rounded-xl bg-sky-700 px-4 text-sm font-semibold text-white shadow-sm hover-ok:bg-sky-800 disabled:opacity-50 dark:bg-sky-600 dark:hover-ok:bg-sky-500"
-          >
-            {keyBusy ? "Saving…" : "Save API key"}
-          </button>
-        </fieldset>
       </div>
 
       <div className="rounded-2xl border border-white/60 bg-white/70 p-5 shadow-sm backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/80">

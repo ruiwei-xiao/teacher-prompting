@@ -59,7 +59,6 @@ const patchBodyTests: TestResult[] = [
       name: "Test App",
       genaiModel: "openai/gpt-4o-mini",
       variability: 50,
-      genaiApiKey: "",
       assistedAuthoringMode: true,
     };
     assert(
@@ -77,7 +76,6 @@ const patchBodyTests: TestResult[] = [
       name: "Test App",
       genaiModel: "openai/gpt-4o-mini",
       variability: 50,
-      genaiApiKey: "",
       assistedAuthoringMode: false,
     };
     assert(

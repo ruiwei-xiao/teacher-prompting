@@ -2,6 +2,7 @@
  * Generate a scoreable transcript draft from the selected sample bot.
  * Reuses the same simulated-learner dialogue loop as editor test cases.
  */
+import { resolveModelApiKey } from "@/lib/ai/model-api-key";
 import { getAppById } from "@/lib/app-store/store";
 import { normalizeVariability } from "@/lib/app-store/model-selection";
 import type { AppConfig } from "@/lib/app-store/types";
@@ -84,7 +85,8 @@ export async function generateTranscriptDraft(
   if (!app) {
     return notFound("Sample bot not found");
   }
-  if (!app.apiKey?.trim()) {
+  const apiKey = resolveModelApiKey(app.provider, app.apiKey);
+  if (!apiKey) {
     return badRequest("Sample bot has no API key");
   }
   const systemPrompt = (app.systemPrompt ?? "").trim();
@@ -103,7 +105,7 @@ export async function generateTranscriptDraft(
   const messages = await generate({
     provider: app.provider,
     model: app.model,
-    apiKey: app.apiKey,
+    apiKey,
     variability: normalizeVariability(app.variability),
     baseSystemPrompt: systemPrompt,
     appName: app.name || sampleAppId,

@@ -501,16 +501,9 @@ async function main(): Promise<void> {
     "long setup fields are collapsible"
   );
   assert(
-    dashboardSource.includes("Save API key") &&
-      dashboardSource.includes("facilitatorKeyPatchBody") &&
-      (dashboardSource.includes('method: "PATCH"') ||
-        dashboardSource.includes("method: 'PATCH'")),
-    "dashboard can replace or revert the facilitator key"
-  );
-  assert(
-    dashboardSource.includes('type="password"') ||
-      dashboardSource.includes("type='password'"),
-    "key replacement uses a password field"
+    !dashboardSource.includes("API key") &&
+      !dashboardSource.includes('type="password"'),
+    "dashboard does not ask for an API key"
   );
   assert(
     !dashboardSource.includes("setup.facilitatorApiKey") &&

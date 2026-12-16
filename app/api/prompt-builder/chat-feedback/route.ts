@@ -1,3 +1,4 @@
+import { resolveModelApiKey } from "@/lib/ai/model-api-key";
 import { NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/auth";
@@ -758,7 +759,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "App not found." }, { status: 404 });
     }
 
-    if (!app.apiKey || !app.provider || !app.model) {
+    const apiKey = resolveModelApiKey(app.provider, app.apiKey);
+    if (!apiKey || !app.provider || !app.model) {
       return NextResponse.json(
         { error: "This app is missing a configured AI provider." },
         { status: 400 },
@@ -766,7 +768,7 @@ export async function POST(req: NextRequest) {
     }
 
     const diffAnalysis = await analyzeDiff({
-      apiKey: app.apiKey,
+      apiKey,
       provider: app.provider,
       model: app.model,
       currentPrompt,
@@ -775,7 +777,7 @@ export async function POST(req: NextRequest) {
     });
 
     const promptPlan = await locatePromptChanges({
-      apiKey: app.apiKey,
+      apiKey,
       provider: app.provider,
       model: app.model,
       currentPrompt,
@@ -783,7 +785,7 @@ export async function POST(req: NextRequest) {
     });
 
     const candidatePrompt = await rewritePrompt({
-      apiKey: app.apiKey,
+      apiKey,
       provider: app.provider,
       model: app.model,
       currentPrompt,
@@ -795,7 +797,7 @@ export async function POST(req: NextRequest) {
     const changedBlocks = getChangedBlocks(currentPrompt, updatedPrompt);
 
     const verification = await verifyPrompt({
-      apiKey: app.apiKey,
+      apiKey,
       provider: app.provider,
       model: app.model,
       candidatePrompt: updatedPrompt,

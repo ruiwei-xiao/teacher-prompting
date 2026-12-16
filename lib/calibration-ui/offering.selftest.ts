@@ -237,14 +237,8 @@ async function main(): Promise<void> {
     "form includes facilitator provider/model"
   );
   assert(
-    formSource.includes("Use the sample bot") ||
-      formSource.includes("sample bot"),
-    "form can use the sample bot API key"
-  );
-  assert(
-    formSource.includes("Use a different API key") ||
-      formSource.includes("facilitatorApiKey"),
-    "form can supply a different facilitator API key"
+    !formSource.includes("API key") && !formSource.includes('type="password"'),
+    "form does not ask for an API key"
   );
   assert(
     !formSource.includes("calibration-engine") &&
@@ -359,13 +353,9 @@ async function main(): Promise<void> {
   const sidebarSource = await fs.readFile(sidebarPath, "utf8").catch(() => "");
   const hubSource = await fs.readFile(hubPath, "utf8").catch(() => "");
   assert(
-    sidebarSource.includes("ACTIVITY_HREF") ||
-      sidebarSource.includes("/activity"),
-    "sidebar links to the calibration hub"
-  );
-  assert(
-    sidebarSource.includes("Collaborative activities"),
-    "sidebar shows a Collaborative activities item"
+    !sidebarSource.includes("ACTIVITY_HREF") &&
+      !sidebarSource.includes("Collaborative activities"),
+    "sidebar hides the Collaborative activities entry"
   );
   assert(hubSource.includes("ACTIVITY_NEW_HREF") || hubSource.includes("/activity/new"), "hub links to create");
   assert(hubSource.includes("listMyOfferings"), "hub loads created and joined offerings");

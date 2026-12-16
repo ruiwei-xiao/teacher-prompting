@@ -31,10 +31,6 @@ export default function OfferingCreateForm() {
   const [facilitatorSelection, setFacilitatorSelection] = useState(
     MODEL_OPTIONS[0]?.value ?? "openai:gpt-5.4-mini"
   );
-  const [facilitatorKeySource, setFacilitatorKeySource] = useState<
-    "bot" | "custom"
-  >("bot");
-  const [facilitatorApiKey, setFacilitatorApiKey] = useState("");
   const [bots, setBots] = useState<OwnBotOption[]>([]);
   const [botsLoading, setBotsLoading] = useState(true);
   const [botsError, setBotsError] = useState("");
@@ -133,11 +129,6 @@ export default function OfferingCreateForm() {
       setError("Please enter a transcript excerpt.");
       return;
     }
-    if (facilitatorKeySource === "custom" && !facilitatorApiKey.trim()) {
-      setError("Please enter a facilitator API key, or use the sample bot's key.");
-      return;
-    }
-
     setBusy(true);
     try {
       const res = await fetch(OFFERING_CREATE_API, {
@@ -151,8 +142,6 @@ export default function OfferingCreateForm() {
             deploymentBrief,
             transcriptExcerpt,
             facilitatorSelection,
-            facilitatorApiKey:
-              facilitatorKeySource === "custom" ? facilitatorApiKey : undefined,
           })
         ),
       });
@@ -311,43 +300,6 @@ export default function OfferingCreateForm() {
           ))}
         </select>
       </div>
-
-      <fieldset className="space-y-3">
-        <legend className="text-sm font-medium text-slate-700 dark:text-zinc-300">
-          Facilitator API key
-        </legend>
-        <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700 dark:text-zinc-300">
-          <input
-            type="radio"
-            name="facilitator-key-source"
-            className="mt-1"
-            checked={facilitatorKeySource === "bot"}
-            onChange={() => setFacilitatorKeySource("bot")}
-          />
-          <span>Use the sample bot&apos;s API key</span>
-        </label>
-        <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700 dark:text-zinc-300">
-          <input
-            type="radio"
-            name="facilitator-key-source"
-            className="mt-1"
-            checked={facilitatorKeySource === "custom"}
-            onChange={() => setFacilitatorKeySource("custom")}
-          />
-          <span>Use a different API key</span>
-        </label>
-        {facilitatorKeySource === "custom" && (
-          <input
-            id="offering-facilitator-key"
-            type="password"
-            autoComplete="off"
-            value={facilitatorApiKey}
-            onChange={(e) => setFacilitatorApiKey(e.target.value)}
-            placeholder="Provider API key for the facilitator model"
-            className={fieldClass}
-          />
-        )}
-      </fieldset>
 
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">

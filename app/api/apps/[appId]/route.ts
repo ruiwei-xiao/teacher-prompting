@@ -90,7 +90,6 @@ export async function PATCH(
     const body = (await req.json()) as {
       name?: string;
       genaiModel?: string;
-      genaiApiKey?: string;
       variability?: number;
       systemPrompt?: string;
       publish?: boolean;
@@ -127,7 +126,6 @@ export async function PATCH(
       name?: string;
       provider?: "openai" | "google" | "anthropic";
       model?: string;
-      apiKey?: string;
       variability?: number;
       systemPrompt?: string;
       builderState?: PromptBuilderState;
@@ -157,10 +155,6 @@ export async function PATCH(
       const { provider, model } = parseModelSelection(body.genaiModel);
       patch.provider = provider;
       patch.model = model;
-    }
-
-    if (body.genaiApiKey?.trim()) {
-      patch.apiKey = body.genaiApiKey.trim();
     }
 
     if (typeof body.variability === "number") {
@@ -238,7 +232,6 @@ export async function PATCH(
       !patch.name &&
       !patch.provider &&
       !patch.model &&
-      !patch.apiKey &&
       typeof patch.variability !== "number" &&
       typeof patch.systemPrompt !== "string" &&
       !patch.builderState &&

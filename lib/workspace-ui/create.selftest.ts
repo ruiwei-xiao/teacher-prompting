@@ -48,7 +48,6 @@ async function main(): Promise<void> {
     name: "Bot",
     description: "Desc",
     genaiModel: "openai:gpt-5.4-mini",
-    genaiApiKey: "sk-test",
   });
   assertEqual(
     personal,
@@ -56,7 +55,6 @@ async function main(): Promise<void> {
       name: "Bot",
       description: "Desc",
       genaiModel: "openai:gpt-5.4-mini",
-      genaiApiKey: "sk-test",
     },
     "personal create omits workspaceId"
   );
@@ -69,7 +67,6 @@ async function main(): Promise<void> {
     name: "Bot",
     description: "Desc",
     genaiModel: "openai:gpt-5.4-mini",
-    genaiApiKey: "sk-test",
     workspaceId: "   ",
   });
   assert(
@@ -82,7 +79,6 @@ async function main(): Promise<void> {
     name: "Bot",
     description: "Desc",
     genaiModel: "openai:gpt-5.4-mini",
-    genaiApiKey: "sk-test",
     workspaceId: "ws_allowed",
   });
   assertEqual(

@@ -37,7 +37,6 @@ export default function AppSettingsDialog({
   const [appName, setAppName] = useState("");
   const [selectedModel, setSelectedModel] = useState(MODEL_OPTIONS[0]?.value ?? "");
   const [variability, setVariability] = useState(DEFAULT_VARIABILITY);
-  const [apiKey, setApiKey] = useState("");
   const [assistedAuthoringMode, setAssistedAuthoringMode] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -55,7 +54,6 @@ export default function AppSettingsDialog({
     }
     setVariability(normalizeVariability(appliedSettings.variability));
     setAssistedAuthoringMode(appliedSettings.assistedAuthoringMode);
-    setApiKey("");
   }, [appliedSettings, appliedSettingsRevision]);
 
   useEffect(() => {
@@ -80,7 +78,6 @@ export default function AppSettingsDialog({
         setAppName(body.app.name || "");
         setSelectedModel(toModelSelection(body.app.provider, body.app.model));
         setVariability(normalizeVariability(body.app.variability));
-        setApiKey("");
         setAssistedAuthoringMode(resolveAssistedAuthoringMode(body.app));
       } catch (e: unknown) {
         if (settingsEpochRef.current !== epoch) return;
@@ -110,7 +107,6 @@ export default function AppSettingsDialog({
           name: appName,
           genaiModel: selectedModel,
           variability,
-          genaiApiKey: apiKey,
           assistedAuthoringMode,
         }),
       });
@@ -122,7 +118,6 @@ export default function AppSettingsDialog({
         throw new Error(readResponseError(body, "Failed to save settings"));
       }
 
-      setApiKey("");
       setSuccess("Settings updated.");
       onSaved?.(savedApp);
     } catch (error: unknown) {
@@ -276,24 +271,6 @@ export default function AppSettingsDialog({
             <p className="mt-1 text-xs text-slate-500 dark:text-zinc-500">
               Lower values are more stable. Higher values are more creative and
               varied.
-            </p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-zinc-300">
-              API key
-            </label>
-            <input
-              type="password"
-              autoComplete="off"
-              className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
-              value={apiKey}
-              onChange={(e) => setApiKey(e.target.value)}
-              placeholder="Leave blank to keep the current key"
-              disabled={loading || saving}
-            />
-            <p className="mt-1 text-xs text-slate-500 dark:text-zinc-500">
-              Enter a new key only if you want to replace the stored one.
             </p>
           </div>
 

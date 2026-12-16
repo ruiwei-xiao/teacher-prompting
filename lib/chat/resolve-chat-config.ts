@@ -3,6 +3,7 @@
  * Public replies use the published snapshot. Editor tests use the saved draft.
  * The public page title uses the published snapshot name.
  */
+import { resolveModelApiKey } from "../ai/model-api-key";
 import type { AppConfig, SupportedProvider } from "../app-store/types";
 import { getAppById, getAppByPublicSlug } from "../app-store/store";
 import {
@@ -86,7 +87,7 @@ function snapshotFromVersion(
   if (!isProvider(version.provider)) {
     return { ok: false, error: PUBLISHED_UNAVAILABLE };
   }
-  const apiKey = typeof publishedApiKey === "string" ? publishedApiKey.trim() : "";
+  const apiKey = resolveModelApiKey(version.provider, publishedApiKey);
   return {
     ok: true,
     appName: version.name,
@@ -129,7 +130,8 @@ export function resolveEditorDraftChat(input: {
   app: AppConfig;
   clientSystem: string | undefined;
 }): EditorDraftChat {
-  if (!input.app.apiKey.trim()) {
+  const apiKey = resolveModelApiKey(input.app.provider, input.app.apiKey);
+  if (!apiKey) {
     return missingKey(input.app.id);
   }
   const supplied = input.clientSystem?.trim() ?? "";
@@ -140,7 +142,7 @@ export function resolveEditorDraftChat(input: {
     provider: input.app.provider,
     model: input.app.model,
     variability: input.app.variability ?? null,
-    apiKey: input.app.apiKey,
+    apiKey,
   };
 }
 

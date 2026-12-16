@@ -41,26 +41,22 @@ export function buildCreateAppRequestBody(input: {
   name: string;
   description: string;
   genaiModel: string;
-  genaiApiKey: string;
   workspaceId?: string | null;
 }): {
   name: string;
   description: string;
   genaiModel: string;
-  genaiApiKey: string;
   workspaceId?: string;
 } {
   const body: {
     name: string;
     description: string;
     genaiModel: string;
-    genaiApiKey: string;
     workspaceId?: string;
   } = {
     name: input.name,
     description: input.description,
     genaiModel: input.genaiModel,
-    genaiApiKey: input.genaiApiKey,
   };
 
   const workspaceId =

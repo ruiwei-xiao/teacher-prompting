@@ -11,17 +11,12 @@ import {
   LayoutGrid,
   MessageSquare,
   Plus,
-  Presentation,
   Settings,
   Star,
   Users,
 } from "lucide-react";
 import CreateWorkspaceDialog from "@/components/workspace/CreateWorkspaceDialog";
 import { isStarredPath, STARRED_HREF } from "@/lib/star-ui/nav";
-import {
-  ACTIVITY_HREF,
-  isCalibrationPath,
-} from "@/lib/calibration-ui/offering";
 import { isMySessionsPath, MY_SESSIONS_HREF } from "@/lib/chat-session-ui/nav";
 import { parseWorkspaceGetResponse } from "@/lib/workspace-ui/hub";
 import {
@@ -117,7 +112,6 @@ export default function WorkspaceSidebar({
   const onCommunity = navReady && isCommunityPath(pathname);
   const onStarred = navReady && isStarredPath(pathname);
   const onMySessions = navReady && isMySessionsPath(pathname);
-  const onCalibration = navReady && isCalibrationPath(pathname);
 
   async function loadWorkspaces() {
     setError("");
@@ -236,20 +230,6 @@ export default function WorkspaceSidebar({
       >
         <NavIcon icon={MessageSquare} />
         {compact ? <span className="sr-only">My sessions</span> : "My sessions"}
-      </Link>
-      <Link
-        href={ACTIVITY_HREF}
-        onClick={() => onNavigate?.()}
-        className={navItemClass(onCalibration, compact)}
-        aria-current={onCalibration ? "page" : undefined}
-        title="Collaborative activities"
-      >
-        <NavIcon icon={Presentation} />
-        {compact ? (
-          <span className="sr-only">Collaborative activities</span>
-        ) : (
-          "Collaborative activities"
-        )}
       </Link>
 
       {compact ? (

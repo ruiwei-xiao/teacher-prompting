@@ -34,6 +34,9 @@ export const MODEL_OPTIONS: ModelOption[] = [
   },
 ];
 
+/** Model for new bots. Educators change it later in the bot's Settings. */
+export const DEFAULT_MODEL_SELECTION = "openai:gpt-5.4-mini";
+
 export function parseModelSelection(modelValue: string): {
   provider: SupportedProvider;
   model: string;

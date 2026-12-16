@@ -1,3 +1,4 @@
+import { resolveModelApiKey } from "@/lib/ai/model-api-key";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAppById } from "@/lib/app-store/store";
@@ -112,7 +113,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "App not found" }, { status: 404 });
     }
 
-    if (!app.apiKey) {
+    const apiKey = resolveModelApiKey(app.provider, app.apiKey);
+    if (!apiKey) {
       return NextResponse.json({ error: "Missing API key for this app" }, { status: 400 });
     }
 
@@ -152,7 +154,7 @@ export async function POST(req: NextRequest) {
     const draft = await sendChat({
       provider: app.provider,
       model: app.model,
-      apiKey: app.apiKey,
+      apiKey,
       variability: normalizeVariability(app.variability),
       system,
       messages: [{ role: "user", content: userMessage }],

@@ -1,17 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { DEFAULT_MODEL_SELECTION } from "@/lib/app-store/model-selection";
 import { buildCreateAppRequestBody } from "@/lib/workspace-ui/create";
 
 export default function CreateAppForm({
   onCreate,
-  genaiModel,
-  genaiApiKey,
   workspaceId,
 }: {
   onCreate: (id: string) => void;
-  genaiModel: string;
-  genaiApiKey: string;
   /** Optional Workspace to place into after create (POST /api/apps workspaceId). */
   workspaceId?: string;
 }) {
@@ -24,11 +21,6 @@ export default function CreateAppForm({
     e.preventDefault();
     setError("");
 
-    if (!genaiApiKey.trim()) {
-      setError("Please enter an API key.");
-      return;
-    }
-
     setBusy(true);
     try {
       const res = await fetch("/api/apps", {
@@ -38,8 +30,7 @@ export default function CreateAppForm({
           buildCreateAppRequestBody({
             name,
             description: desc,
-            genaiModel,
-            genaiApiKey,
+            genaiModel: DEFAULT_MODEL_SELECTION,
             workspaceId,
           })
         ),

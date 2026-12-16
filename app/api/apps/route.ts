@@ -67,13 +67,11 @@ export async function POST(req: NextRequest) {
       name,
       description,
       genaiModel,
-      genaiApiKey,
       workspaceId: workspaceIdRaw,
     }: {
       name: string;
       description?: string;
       genaiModel: string;
-      genaiApiKey: string;
       workspaceId?: string;
     } = body;
 
@@ -82,9 +80,6 @@ export async function POST(req: NextRequest) {
     }
     if (!genaiModel?.trim()) {
       return NextResponse.json({ error: "Missing model selection" }, { status: 400 });
-    }
-    if (!genaiApiKey?.trim()) {
-      return NextResponse.json({ error: "Missing API key" }, { status: 400 });
     }
 
     const workspaceId =
@@ -118,7 +113,7 @@ export async function POST(req: NextRequest) {
       description,
       provider,
       model,
-      apiKey: genaiApiKey,
+      apiKey: "",
       variability: normalizeVariability(DEFAULT_VARIABILITY),
       ...(descriptionTrimmed ? { systemPrompt: descriptionTrimmed } : {}),
       assistedAuthoringMode: defaults.assistedAuthoringMode,

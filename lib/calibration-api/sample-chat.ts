@@ -4,6 +4,7 @@
  * using its stored prompt. The public /api/chat published-only gate is
  * not used, because a sample bot does not have to be published.
  */
+import { resolveModelApiKey } from "@/lib/ai/model-api-key";
 import { sendChat, type ChatMsg } from "@/lib/ai/providers";
 import { getAppById } from "@/lib/app-store/store";
 import { normalizeVariability } from "@/lib/app-store/model-selection";
@@ -97,7 +98,8 @@ export async function postSampleChat(
   if (!app) {
     return notFound("Sample bot not found");
   }
-  if (!app.apiKey?.trim()) {
+  const apiKey = resolveModelApiKey(app.provider, app.apiKey);
+  if (!apiKey) {
     return badRequest("This sample bot has no API key.");
   }
 
@@ -115,7 +117,7 @@ export async function postSampleChat(
     const reply = await chat({
       provider: app.provider,
       model: app.model,
-      apiKey: app.apiKey,
+      apiKey,
       system: app.systemPrompt,
       variability: normalizeVariability(app.variability),
       messages,

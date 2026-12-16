@@ -5238,7 +5238,7 @@ export default function AssistantPanel({
                 messages: [
                   createMessage(
                     "assistant",
-                    `Could not generate simulated dialogue (${msg}). Check your API key, confirm the Final Prompt is saved, or click **Apply current prompt** in the instruction panel to try again.`,
+                    `Could not generate simulated dialogue (${msg}). Confirm the Final Prompt is saved, or click **Apply current prompt** in the instruction panel to try again.`,
                   ),
                 ],
               };
@@ -5501,7 +5501,7 @@ export default function AssistantPanel({
               messages: [
                 createMessage(
                   "assistant",
-                  `Could not auto-generate simulated dialogue (${msg}). Check the API key in settings, or click **Apply current prompt** in the Final Prompt panel to try again.`,
+                  `Could not auto-generate simulated dialogue (${msg}). Click **Apply current prompt** in the Final Prompt panel to try again.`,
                 ),
               ],
             };
@@ -5591,7 +5591,7 @@ export default function AssistantPanel({
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
           onOffToOnError?.(
-            `Failed to regenerate test cases: ${msg}. Check your API key or Final Prompt.`,
+            `Failed to regenerate test cases: ${msg}. Check the Final Prompt and try again.`,
           );
           setTestCases((current) =>
             current.map((tc) => {
@@ -5601,7 +5601,7 @@ export default function AssistantPanel({
                 messages: [
                   createMessage(
                     "assistant",
-                    `Could not regenerate simulated dialogue (${msg}). Check the API key in settings or the Final Prompt.`,
+                    `Could not regenerate simulated dialogue (${msg}). Check the Final Prompt and try again.`,
                   ),
                 ],
               };
@@ -5734,7 +5734,7 @@ export default function AssistantPanel({
                     messages: [
                       createMessage(
                         "assistant",
-                        `Could not generate simulated dialogue (${msg}). Check your API key or try **Apply current prompt** again.`,
+                        `Could not generate simulated dialogue (${msg}). Try **Apply current prompt** again.`,
                       ),
                     ],
                   };
