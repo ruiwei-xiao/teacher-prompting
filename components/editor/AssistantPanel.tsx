@@ -9,8 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import type { RefObject } from "react";
-import { flushSync } from "react-dom";
+import type { ReactNode, RefObject } from "react";
+import { createPortal, flushSync } from "react-dom";
 import {
   buildFileAttachmentText,
   CHAT_ATTACHMENT_ACCEPT,
@@ -4568,6 +4568,10 @@ export type AssistantPanelSpotlightTargetRefs = {
   markPass: RefObject<HTMLButtonElement | null>;
 };
 
+function inPortal(target: HTMLElement | null, node: ReactNode) {
+  return target ? createPortal(node, target) : node;
+}
+
 export default function AssistantPanel({
   appId,
   appName,
@@ -4581,6 +4585,7 @@ export default function AssistantPanel({
   modePanelBootstrapAction,
   onModePanelBootstrapComplete,
   onOffToOnError,
+  testCasesContainer = null,
 }: {
   appId: string;
   appName: string;
@@ -4602,6 +4607,8 @@ export default function AssistantPanel({
   onModePanelBootstrapComplete?: () => void;
   /** Callback when OFF→ON regenerate fails. */
   onOffToOnError?: (error: string) => void;
+  /** When set, the test case list renders into this element (the editor's Testing tab) instead of above the chat. */
+  testCasesContainer?: HTMLElement | null;
 }) {
   const displayName = appName.trim() || appId;
   const assistedOn = isAssistedBehaviorEnabled(assistedAuthoringMode);
@@ -6107,7 +6114,9 @@ export default function AssistantPanel({
             </div>
           </div>
         )}
-        {!readOnly && assistedOn && (
+        {!readOnly &&
+          assistedOn &&
+          inPortal(testCasesContainer, (
           <div className="shrink-0 overflow-hidden bg-white dark:bg-zinc-950">
             <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
               <div>
@@ -6285,7 +6294,7 @@ export default function AssistantPanel({
               </button>
             </div>
           </div>
-        )}
+          ))}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rose-100 bg-gradient-to-r from-amber-100 via-rose-100 to-sky-100 px-4 py-2.5 dark:border-zinc-800 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-900">
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base font-semibold text-slate-950 dark:text-zinc-50">

@@ -41,6 +41,26 @@ import {
   isDefaultInstructionPrompt,
 } from '@/lib/prompt-defaults';
 
+export type InstructionDocTab = 'prompt' | 'strategies' | 'testing';
+
+const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string }[] = [
+  {
+    id: 'prompt',
+    label: 'Prompt',
+    hint: 'Write the instructions your bot follows. Attach files as reference.',
+  },
+  {
+    id: 'strategies',
+    label: 'Strategies',
+    hint: 'Pick a teaching strategy to add to your prompt.',
+  },
+  {
+    id: 'testing',
+    label: 'Testing',
+    hint: 'Test cases play simulated students. Pick one to run it in the chat.',
+  },
+];
+
 export type InstructionDocPromptController = {
   applyServerPrompt: (text: string) => void;
 };
@@ -322,6 +342,9 @@ export default function InstructionDoc({
   promptControllerRef,
   externalPromptRevision = null,
   externalPrompt = null,
+  activeTab = 'prompt',
+  onTabChange,
+  testingPanel,
 }: {
   appId?: string;
   readOnly?: boolean;
@@ -335,7 +358,13 @@ export default function InstructionDoc({
   promptControllerRef?: RefObject<InstructionDocPromptController | null>;
   externalPromptRevision?: number | null;
   externalPrompt?: string | null;
+  // When onTabChange is given (and not read-only), the panel shows
+  // Prompt / Strategies / Testing tabs instead of the single prompt view.
+  activeTab?: InstructionDocTab;
+  onTabChange?: (tab: InstructionDocTab) => void;
+  testingPanel?: ReactNode;
 }) {
+  const tabsEnabled = Boolean(onTabChange) && !readOnly;
   const params = useParams<{ appId: string }>();
   const appId = appIdProp || params?.appId || '';
   const [value, setValue] = useState<string>(DEFAULT_PROMPT);
@@ -407,13 +436,17 @@ export default function InstructionDoc({
       }
       const start = ta.selectionStart;
       const end = ta.selectionEnd;
-      const next = cur.slice(0, start) + insertion + cur.slice(end);
+      const before = cur.slice(0, start);
+      // Keep inserted blocks on their own paragraph.
+      const separator = before && !before.endsWith('\n') ? '\n\n' : '';
+      const block = separator + insertion;
+      const next = before + block + cur.slice(end);
       valueRef.current = next;
       setValue(next);
       setDiffPreviewLines([]);
       setDiffSummary('');
       savePromptText(next, appId);
-      const caret = start + insertion.length;
+      const caret = start + block.length;
       queueMicrotask(() => {
         ta.focus();
         ta.setSelectionRange(caret, caret);
@@ -714,6 +747,43 @@ export default function InstructionDoc({
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
+      {tabsEnabled ? (
+        <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-4 pt-3 dark:border-zinc-800 dark:bg-zinc-950">
+          <div className="flex items-center justify-between gap-3">
+            <div role="tablist" aria-label="Bot setup" className="flex gap-1">
+              {INSTRUCTION_DOC_TABS.map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    ref={tab.id === 'strategies' ? spotlightAgentRef : undefined}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => onTabChange?.(tab.id)}
+                    className={[
+                      '-mb-px rounded-t-lg border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                      selected
+                        ? 'border-emerald-500 text-slate-900 dark:border-emerald-400 dark:text-zinc-50'
+                        : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200',
+                    ].join(' ')}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              ref={spotlightApplyPromptRef}
+              type="button"
+              onClick={applyCurrentPrompt}
+              className="mb-2 shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 transition hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:hover:bg-emerald-900/40"
+            >
+              {applyConfirmation ? 'Applied' : 'Apply current prompt'}
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
         <div className="mb-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -742,8 +812,19 @@ export default function InstructionDoc({
           </p>
         )}
       </div>
+      )}
+      {tabsEnabled && (
+        <p className="shrink-0 border-b border-slate-200 px-4 py-2 text-[11px] leading-snug text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+          {INSTRUCTION_DOC_TABS.find((tab) => tab.id === activeTab)?.hint}
+        </p>
+      )}
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div
+        className={[
+          'min-h-0 flex-1 flex-col overflow-hidden',
+          tabsEnabled && activeTab !== 'prompt' ? 'hidden' : 'flex',
+        ].join(' ')}
+      >
         <div
           className={[
             'flex min-h-0 flex-1 flex-col overflow-hidden px-6 pb-4 pt-4 transition',
@@ -852,6 +933,7 @@ export default function InstructionDoc({
                         </span>
                       </span>
                     </button>
+                    {!tabsEnabled && (
                     <button
                       ref={spotlightAgentRef}
                       type="button"
@@ -871,6 +953,7 @@ export default function InstructionDoc({
                         </span>
                       </span>
                     </button>
+                    )}
                   </div>
                   {attachError ? (
                     <p className="border-t border-slate-200 px-3 py-2 text-xs text-rose-600 dark:border-zinc-800 dark:text-rose-400">
@@ -883,6 +966,48 @@ export default function InstructionDoc({
           )}
         </div>
       </div>
+
+      {tabsEnabled && activeTab === 'strategies' && (
+        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {TEACHING_AGENT_TEMPLATES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  insertIntoPrompt(t.body);
+                  onTabChange?.('prompt');
+                }}
+                className="flex flex-col rounded-2xl border border-slate-200/95 bg-white p-3.5 text-left shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600"
+              >
+                <ToolbarIconFrame>
+                  <IconBranchTemplate />
+                </ToolbarIconFrame>
+                <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
+                  {t.label}
+                </span>
+                <p className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
+                  {t.description}
+                </p>
+                <span className="mt-2.5 text-[11px] font-medium tracking-wide text-emerald-700 dark:text-emerald-400">
+                  Add to prompt
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tabsEnabled && (
+        <div
+          className={[
+            'min-h-0 flex-1 overflow-y-auto',
+            activeTab === 'testing' ? 'block' : 'hidden',
+          ].join(' ')}
+        >
+          {testingPanel}
+        </div>
+      )}
 
       {templateModalOpen && !readOnly ? (
         <div

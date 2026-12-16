@@ -96,49 +96,22 @@ async function main() {
       },
     },
     {
-      name: "sidebar relabels calibration to Collaborative activities without changing its route",
+      name: "sidebar hides the Collaborative activities entry (backend kept)",
       run: async () => {
         const source = await readSource(
           "components/app-shell/WorkspaceSidebar.tsx"
         );
         assert(
-          source.includes("ACTIVITY_HREF"),
-          "still uses ACTIVITY_HREF"
+          !source.includes("ACTIVITY_HREF"),
+          "sidebar no longer links to ACTIVITY_HREF"
         );
         assert(
-          source.includes("href={ACTIVITY_HREF}") ||
-            source.includes("href={ ACTIVITY_HREF }"),
-          "calibration Link href is still ACTIVITY_HREF"
+          !/>\s*Collaborative activities\s*</.test(source),
+          'no visible "Collaborative activities" label'
         );
         assert(
-          source.includes("isCalibrationPath"),
-          "still uses isCalibrationPath"
-        );
-        assert(
-          />\s*Collaborative activities\s*</.test(source),
-          'visible label is "Collaborative activities"'
-        );
-        assert(
-          !/>\s*Activities\s*</.test(source),
-          "no leftover standalone >Activities< label"
-        );
-      },
-    },
-    {
-      name: "My sessions and Collaborative activities are distinct labels",
-      run: async () => {
-        const source = await readSource(
-          "components/app-shell/WorkspaceSidebar.tsx"
-        );
-        assert(
-          />\s*My sessions\s*</.test(source) &&
-            />\s*Collaborative activities\s*</.test(source),
-          "both labels are present as distinct Link text"
-        );
-        assert(
-          !source.includes('href={ACTIVITY_HREF}') ||
-            source.includes("MY_SESSIONS_HREF"),
-          "My sessions uses its own href constant, not ACTIVITY_HREF"
+          />\s*My sessions\s*</.test(source),
+          "My sessions is still in the sidebar"
         );
       },
     },

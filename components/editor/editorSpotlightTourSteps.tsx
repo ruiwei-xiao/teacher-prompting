@@ -18,7 +18,7 @@ export type EditorSpotlightStepDef = {
 export const EDITOR_SPOTLIGHT_STEPS: readonly EditorSpotlightStepDef[] = [
   { id: 0, assistedOnly: false }, // Final prompt
   { id: 1, assistedOnly: false }, // Attachment
-  { id: 2, assistedOnly: false }, // Agent — teaching templates
+  { id: 2, assistedOnly: false }, // Strategies tab — teaching templates
   { id: 3, assistedOnly: true }, // Simulated learner chat
   { id: 4, assistedOnly: true }, // Case 1
   { id: 5, assistedOnly: true }, // Case 2
@@ -56,7 +56,7 @@ export function editorSpotlightTourTitle(step: number): string {
     case 1:
       return "Attachment (reference files)";
     case 2:
-      return "Agent — teaching templates";
+      return "Strategies — teaching templates";
     case 3:
       return "Simulated learner chat";
     case 4:
@@ -101,9 +101,9 @@ export function editorSpotlightTourBody(step: number): ReactNode {
     case 2:
       return (
         <>
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Agent</strong> opens a{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">template gallery with a graphic UI</strong>:
-          browse cards, read short descriptions, and insert a starter structure into the prompt instead of writing from zero.
+          The <strong className="font-medium text-slate-800 dark:text-zinc-200">Strategies</strong> tab is a{" "}
+          <strong className="font-medium text-slate-800 dark:text-zinc-200">gallery of teaching strategies</strong>:
+          browse cards, read short descriptions, and add a starter structure to the prompt instead of writing from zero.
         </>
       );
     case 3:

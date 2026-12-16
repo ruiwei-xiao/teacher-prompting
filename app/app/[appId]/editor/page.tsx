@@ -17,7 +17,10 @@ import RightRail from "@/components/editor/RightRail";
 import AssistantPanel from "@/components/editor/AssistantPanel";
 import AppSettingsDialog from "@/components/editor/AppSettingsDialog";
 import VersionHistoryDialog from "@/components/editor/VersionHistoryDialog";
-import type { InstructionDocPromptController } from "@/components/editor/InstructionDoc";
+import type {
+  InstructionDocPromptController,
+  InstructionDocTab,
+} from "@/components/editor/InstructionDoc";
 import PublishDialog from "@/components/editor/PublishDialog";
 import ShareDialog from "@/components/dashboard/ShareDialog";
 import {
@@ -183,6 +186,8 @@ export default function EditorPage({
   const spotlightAddCaseRef = useRef<HTMLButtonElement>(null);
   const spotlightMarkPassRef = useRef<HTMLButtonElement>(null);
   const [editorSpotlightStep, setEditorSpotlightStep] = useState<number | null>(null);
+  const [editorTab, setEditorTab] = useState<InstructionDocTab>("prompt");
+  const [testCasesHost, setTestCasesHost] = useState<HTMLDivElement | null>(null);
   const [editorSpotlightRect, setEditorSpotlightRect] = useState<SpotlightHoleRect | null>(null);
 
   // Track previous assistedAuthoringMode for transition detection (Task 3.4, 3.5)
@@ -515,6 +520,15 @@ export default function EditorPage({
     }
   }, [editorSpotlightStep, spotlightStepCount]);
 
+  // Show the tab that holds the current tour step's target.
+  useEffect(() => {
+    if (spotlightStepId === null) return;
+    if (spotlightStepId === 0 || spotlightStepId === 1) setEditorTab("prompt");
+    if (spotlightStepId === 4 || spotlightStepId === 5 || spotlightStepId === 8) {
+      setEditorTab("testing");
+    }
+  }, [spotlightStepId]);
+
   useLayoutEffect(() => {
     if (editorSpotlightStep === null || spotlightStepId === null) {
       setEditorSpotlightRect(null);
@@ -578,6 +592,7 @@ export default function EditorPage({
     testCaseStatus.passedCount,
     testCaseStatus.totalCount,
     testCaseStatus.chatLayoutKey,
+    editorTab,
   ]);
 
   const replayEditorGuide = useCallback(() => {
@@ -766,6 +781,20 @@ export default function EditorPage({
                   promptControllerRef={instructionPromptRef}
                   externalPromptRevision={externalPrompt?.revision ?? null}
                   externalPrompt={externalPrompt?.text ?? null}
+                  activeTab={editorTab}
+                  onTabChange={setEditorTab}
+                  testingPanel={
+                    <div className="h-full">
+                      {modeHydrated && !assistedAuthoringMode && (
+                        <div className="m-4 rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500 dark:border-zinc-700 dark:text-zinc-400">
+                          Test cases are part of assisted mode. Turn it on in
+                          Settings (the gear icon) to generate simulated
+                          students, or try your bot in the chat on the right.
+                        </div>
+                      )}
+                      <div ref={setTestCasesHost} />
+                    </div>
+                  }
                   onOwnerPatchSettled={(result) => {
                     const storedPrompt =
                       typeof window !== "undefined" ? readStoredPrompt(appId) : "";
@@ -796,6 +825,7 @@ export default function EditorPage({
                       modePanelBootstrapAction={modePanelBootstrapAction}
                       onModePanelBootstrapComplete={() => setModePanelBootstrapAction(null)}
                       onOffToOnError={(error) => setOffToOnError(error)}
+                      testCasesContainer={testCasesHost}
                     />
                   </div>
                 </>

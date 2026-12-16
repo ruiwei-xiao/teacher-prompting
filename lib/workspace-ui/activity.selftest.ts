@@ -423,7 +423,7 @@ async function main(): Promise<void> {
     'SessionNameMode includes "workspace"'
   );
   assert(
-    /nameMode=["']bot["']/.test(mySessionsSource),
+    /nameMode(=|:\s*)["']bot["']/.test(mySessionsSource),
     "My sessions keeps nameMode bot"
   );
   assert(
