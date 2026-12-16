@@ -1398,7 +1398,7 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
   return (
     <span
       aria-hidden
-      className="relative block h-40 overflow-hidden border-b border-slate-200 bg-slate-50 px-3 pt-2 dark:border-zinc-800 dark:bg-zinc-800/50"
+      className="relative block h-40 overflow-hidden border-b border-slate-200 bg-slate-100 px-3 pt-2 dark:border-zinc-800 dark:bg-zinc-800"
     >
       <span className="mb-1.5 block text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-zinc-500">
         Sample chat
@@ -1418,7 +1418,7 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
           </span>
         ))}
       </span>
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-50 to-transparent dark:from-zinc-800/60" />
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-100 to-transparent dark:from-zinc-800" />
     </span>
   );
 }
