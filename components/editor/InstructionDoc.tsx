@@ -26,6 +26,7 @@ import {
 import { stripTestCaseStudentsFromPrompt } from '@/lib/test-case-students';
 import {
   buildTeacherPromptAttachmentBlock,
+  buildLinkReferenceBlock,
   TEACHER_PROMPT_ATTACHMENT_ACCEPT,
 } from '@/lib/chat-input/client';
 import {
@@ -751,7 +752,7 @@ export default function InstructionDoc({
       setAttaching(true);
       try {
         for (const file of list) {
-          const block = await buildTeacherPromptAttachmentBlock(file);
+          const block = await buildTeacherPromptAttachmentBlock(file, { appId });
           if (tabsEnabled) {
             // Keep reference files below the teacher's instructions.
             replacePromptText(
@@ -767,7 +768,26 @@ export default function InstructionDoc({
         setAttaching(false);
       }
     },
-    [insertIntoPrompt, readOnly, replacePromptText, tabsEnabled]
+    [appId, insertIntoPrompt, readOnly, replacePromptText, tabsEnabled]
+  );
+
+  const onTeacherAddLink = useCallback(
+    async (url: string): Promise<boolean> => {
+      if (readOnly || !appId || !url.trim()) return false;
+      setAttachError('');
+      setAttaching(true);
+      try {
+        const { name, block } = await buildLinkReferenceBlock(url.trim(), appId);
+        replacePromptText(`${valueRef.current.replace(/\s+$/, '')}${wrapReference(name, block)}`);
+        return true;
+      } catch (err) {
+        setAttachError(err instanceof Error ? err.message : "Couldn't read that link.");
+        return false;
+      } finally {
+        setAttaching(false);
+      }
+    },
+    [appId, readOnly, replacePromptText]
   );
 
   const { promptFileDragProps, promptFileDropRelayProps } = useMemo(() => {
@@ -1070,6 +1090,7 @@ export default function InstructionDoc({
                       uploadRef={spotlightAttachmentRef}
                       dropRelayProps={promptFileDropRelayProps}
                       onUpload={() => fileInputRef.current?.click()}
+                      onAddLink={appId ? onTeacherAddLink : undefined}
                       onRemove={(index) => replacePromptText(removeReference(valueRef.current, index))}
                     />
                   )}
@@ -1361,6 +1382,7 @@ function ReferencePanel({
   uploadRef,
   dropRelayProps,
   onUpload,
+  onAddLink,
   onRemove,
 }: {
   references: { name: string; chars: number }[];
@@ -1371,8 +1393,15 @@ function ReferencePanel({
   uploadRef?: RefObject<HTMLButtonElement | null>;
   dropRelayProps: Record<string, unknown>;
   onUpload: () => void;
+  /** Reads a public link into a reference; resolves true when added. */
+  onAddLink?: (url: string) => Promise<boolean>;
   onRemove: (index: number) => void;
 }) {
+  const [link, setLink] = useState('');
+  const submitLink = async () => {
+    if (!onAddLink || !link.trim()) return;
+    if (await onAddLink(link)) setLink('');
+  };
   return (
     <div className="px-3 py-3">
       <div className="flex items-baseline justify-between gap-2">
@@ -1448,6 +1477,32 @@ function ReferencePanel({
           </span>
           <span className="text-slate-400 dark:text-zinc-500">or drop here · PDF, text, images</span>
         </button>
+      )}
+      {!readOnly && onAddLink && (
+        <form
+          className="mt-2 flex gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submitLink();
+          }}
+        >
+          <input
+            type="url"
+            inputMode="url"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            placeholder="Or paste a link to a public syllabus page or PDF"
+            disabled={attaching}
+            className="h-8 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          />
+          <button
+            type="submit"
+            disabled={attaching || !link.trim()}
+            className="h-8 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+          >
+            Add link
+          </button>
+        </form>
       )}
     </div>
   );

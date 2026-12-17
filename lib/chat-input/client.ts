@@ -79,7 +79,10 @@ export async function buildFileAttachmentText(file: File) {
 /**
  * Build inline content for the teacher system-prompt attachment flow (text, image as data-URL markdown, or PDF via server text extraction).
  */
-export async function buildTeacherPromptAttachmentBlock(file: File) {
+export async function buildTeacherPromptAttachmentBlock(
+  file: File,
+  options: { appId?: string } = {}
+) {
   if (isSupportedTextFile(file)) {
     return buildFileAttachmentText(file);
   }
@@ -101,11 +104,12 @@ export async function buildTeacherPromptAttachmentBlock(file: File) {
     }
     const form = new FormData();
     form.set("file", file);
+    if (options.appId) form.set("appId", options.appId);
     const res = await fetch("/api/prompt-attachments/pdf-text", {
       method: "POST",
       body: form,
     });
-    let body: { text?: string; error?: string } = {};
+    let body: { text?: string; error?: string; sourceId?: string | null } = {};
     try {
       body = (await res.json()) as typeof body;
     } catch {
@@ -125,7 +129,8 @@ export async function buildTeacherPromptAttachmentBlock(file: File) {
       raw.length > 12000
         ? `${raw.slice(0, 12000)}\n\n[PDF text truncated for length]`
         : raw;
-    return `[Uploaded PDF: ${file.name}]\n${limited || "[No extractable text found in this PDF]"}`;
+    const sourceLine = body.sourceId ? `Source id: ${body.sourceId}\n` : "";
+    return `[Uploaded PDF: ${file.name}]\n${sourceLine}${limited || "[No extractable text found in this PDF]"}`;
   }
 
   throw new Error(
@@ -145,4 +150,34 @@ export function getSpeechRecognitionConstructor() {
     (window as any).webkitSpeechRecognition ||
     null
   );
+}
+
+/** Read a public syllabus link (web page or PDF) into a reference block. */
+export async function buildLinkReferenceBlock(
+  url: string,
+  appId: string
+): Promise<{ name: string; block: string }> {
+  const res = await fetch("/api/prompt-attachments/link", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url, appId }),
+  });
+  let body: { name?: string; text?: string; sourceId?: string; url?: string; error?: string } = {};
+  try {
+    body = (await res.json()) as typeof body;
+  } catch {
+    body = {};
+  }
+  if (!res.ok) {
+    throw new Error(body.error || "Couldn't read that link. Try again, or upload the file instead.");
+  }
+  const raw = String(body.text || "").trim();
+  const limited =
+    raw.length > 12000 ? `${raw.slice(0, 12000)}\n\n[Text truncated for length]` : raw;
+  const name = body.name || url;
+  const sourceLine = body.sourceId ? `Source id: ${body.sourceId}\n` : "";
+  return {
+    name,
+    block: `[Linked page: ${body.url || url}]\n${sourceLine}${limited}`,
+  };
 }

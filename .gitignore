@@ -45,3 +45,6 @@ yarn-error.log*
 next-env.d.ts
 .archiver_shadow/
 .snapshots/
+
+# pdf.js worker, copied at build time
+/public/pdfjs/

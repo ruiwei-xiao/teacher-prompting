@@ -2,6 +2,7 @@
  * Shared simulated-learner ↔ tutor dialogue generation.
  * Used by editor test cases and activity transcript drafts.
  */
+import { citationInstruction } from "@/lib/references/citations";
 import { sendChat, type ChatMsg } from "@/lib/ai/providers";
 import {
   buildCaseSpecificPrompt,
@@ -83,7 +84,12 @@ export async function generateOneDialogue(
     rounds,
   } = args;
 
-  const tutorSystem = buildCaseSpecificPrompt(baseSystemPrompt, profile);
+  const tutorSystem = [
+    buildCaseSpecificPrompt(baseSystemPrompt, profile),
+    citationInstruction(baseSystemPrompt),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const studentSystem = buildStudentSystemPrompt(
     profile,
     scenarioSummary,

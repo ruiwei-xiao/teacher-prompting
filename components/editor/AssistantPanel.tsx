@@ -19,6 +19,8 @@ import {
 } from "@/lib/chat-input/client";
 import { readStoredPrompt } from "@/lib/prompt-storage/client";
 import ChatMessageBody from "@/components/chat/ChatMessageBody";
+import SourceViewer, { type OpenSource } from "@/components/references/SourceViewer";
+import { parseCitations } from "@/lib/references/citations";
 import {
   buildCaseSpecificPrompt,
   DEFAULT_TEST_CASE_STUDENTS,
@@ -4616,6 +4618,7 @@ export default function AssistantPanel({
   const displayName = appName.trim() || appId;
   const assistedOn = isAssistedBehaviorEnabled(assistedAuthoringMode);
   const [input, setInput] = useState("");
+  const [openSource, setOpenSource] = useState<OpenSource | null>(null);
   const composerInputRef = useRef<HTMLInputElement | null>(null);
   const [testCases, setTestCases] = useState<TestCaseSet[]>(() =>
     readOnly
@@ -5834,6 +5837,8 @@ export default function AssistantPanel({
       }
 
       const reply = isJSON ? (body?.reply ?? "") : String(body);
+      const [cited] = parseCitations(String(reply)).citations;
+      if (cited) setOpenSource(cited);
 
       updateTestCaseById(currentTestCaseId, (testCase) => ({
         ...testCase,
@@ -6482,6 +6487,8 @@ export default function AssistantPanel({
                         <ChatMessageBody
                           content={message.content}
                           className="text-[15px] leading-7 text-slate-800 dark:text-zinc-100"
+                          onOpenSource={setOpenSource}
+                          activeSource={openSource}
                         />
                         {BUBBLE_EDITING_ENABLED && !readOnly && assistedOn && (
                           <div className="flex items-center justify-end">
@@ -6740,6 +6747,14 @@ export default function AssistantPanel({
         )}
       </aside>
 
+      {openSource && (
+        <SourceViewer
+          key={`${openSource.id}|${openSource.quote}`}
+          source={openSource}
+          onClose={() => setOpenSource(null)}
+          className="fixed inset-y-3 left-3 z-40 w-[min(52vw,760px)] rounded-xl border shadow-2xl"
+        />
+      )}
       {addTestCaseChoiceOpen && !readOnly && (
         <div
           className="absolute inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"

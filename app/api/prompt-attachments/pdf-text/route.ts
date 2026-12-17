@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { extractText, getDocumentProxy } from "unpdf";
 import { auth } from "@/auth";
+import { getAppForEditor } from "@/lib/app-sharing/access";
+import { extractPdfText } from "@/lib/references/extract";
+import { saveReferenceFile } from "@/lib/references/store";
 
 export const runtime = "nodejs";
 
@@ -37,12 +39,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const bytes = Buffer.from(await file.arrayBuffer());
+  let text: string;
   try {
-    // unpdf ships a pdf.js build for serverless runtimes: no canvas or
-    // DOM polyfills needed, unlike pdf-parse on Vercel.
-    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
-    const { text } = await extractText(pdf, { mergePages: true });
-    return NextResponse.json({ text: String(text || "").trim() });
+    text = await extractPdfText(new Uint8Array(bytes));
   } catch (error) {
     console.error("[pdf-text] extraction failed", error);
     return NextResponse.json(
@@ -50,4 +50,26 @@ export async function POST(req: NextRequest) {
       { status: 422 }
     );
   }
+
+  // Keep the original when it belongs to a bot, so chats can open it beside answers.
+  let sourceId: string | null = null;
+  const appId = formData.get("appId");
+  if (typeof appId === "string" && appId) {
+    const access = await getAppForEditor(appId, session.user);
+    if (access) {
+      try {
+        sourceId = await saveReferenceFile({
+          ownerId: access.app.ownerId || session.user.id,
+          appId,
+          name: file.name,
+          mime: "application/pdf",
+          bytes,
+        });
+      } catch (error) {
+        console.error("[pdf-text] could not store the original", error);
+      }
+    }
+  }
+
+  return NextResponse.json({ text, sourceId });
 }

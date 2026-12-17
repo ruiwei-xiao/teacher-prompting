@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { setUsageContext } from "@/lib/usage/context";
+import { citationInstruction } from "@/lib/references/citations";
 import { auth } from "@/auth";
 import { getAppById } from "@/lib/app-store/store";
 import { getAppForEditor } from "@/lib/app-sharing/access";
@@ -395,7 +396,7 @@ export async function POST(req: NextRequest) {
     }));
 
     const visualizationContext = buildVisualizationContext(visualizationState);
-    const effectiveSystem = [turn.systemPrompt, visualizationContext]
+    const effectiveSystem = [turn.systemPrompt, citationInstruction(turn.systemPrompt), visualizationContext]
       .filter(Boolean)
       .join("\n\n");
 

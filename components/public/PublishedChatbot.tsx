@@ -8,6 +8,8 @@ import {
   VisualizationSurface,
 } from "@/components/editor/AssistantPanel";
 import ChatMessageBody from "@/components/chat/ChatMessageBody";
+import SourceViewer, { type OpenSource } from "@/components/references/SourceViewer";
+import { parseCitations } from "@/lib/references/citations";
 import {
   buildFileAttachmentText,
   CHAT_ATTACHMENT_ACCEPT,
@@ -70,6 +72,7 @@ export default function PublishedChatbot({
     },
   ]);
   const [busy, setBusy] = useState(false);
+  const [openSource, setOpenSource] = useState<OpenSource | null>(null);
   const [listening, setListening] = useState(false);
   const [composerError, setComposerError] = useState("");
   const [attachedFileName, setAttachedFileName] = useState("");
@@ -217,10 +220,11 @@ export default function PublishedChatbot({
         throw new Error(body?.error || "Failed to send message");
       }
 
-      setMessages((current) => [
-        ...current,
-        { role: "assistant", content: body?.reply ?? "" },
-      ]);
+      const reply = String(body?.reply ?? "");
+      setMessages((current) => [...current, { role: "assistant", content: reply }]);
+      // Open the cited file beside the answer, scrolled to the quote.
+      const [cited] = parseCitations(reply).citations;
+      if (cited) setOpenSource(cited);
     } catch (e: any) {
       setMessages((current) => [
         ...current,
@@ -346,8 +350,13 @@ export default function PublishedChatbot({
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-slate-50 px-4 py-4 scheme-light">
-      <div className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div className="flex h-dvh flex-row justify-center gap-4 overflow-hidden bg-slate-50 px-4 py-4 scheme-light">
+      <div
+        className={[
+          "flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white",
+          openSource ? "max-w-3xl" : "max-w-4xl",
+        ].join(" ")}
+      >
         <div className="shrink-0 border-b border-slate-200 bg-white px-6 py-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
@@ -456,7 +465,11 @@ export default function PublishedChatbot({
                       className="max-h-48 max-w-full rounded-lg border border-sky-200 object-contain"
                     />
                   ) : null}
-                  <ChatMessageBody content={message.content} />
+                  <ChatMessageBody
+                    content={message.content}
+                    onOpenSource={setOpenSource}
+                    activeSource={openSource}
+                  />
                 </div>
               </div>
             </div>
@@ -598,6 +611,15 @@ export default function PublishedChatbot({
           </p>
         </div>
       </div>
+
+      {openSource ? (
+        <SourceViewer
+          key={`${openSource.id}|${openSource.quote}`}
+          source={openSource}
+          onClose={() => setOpenSource(null)}
+          className="fixed inset-0 z-40 lg:static lg:z-auto lg:w-[44%] lg:max-w-3xl lg:shrink-0 lg:rounded-xl lg:border"
+        />
+      ) : null}
 
       {showIdentityGate ? (
         <IdentityChoiceModal
