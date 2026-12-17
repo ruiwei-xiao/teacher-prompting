@@ -51,3 +51,33 @@ export function removeReference(prompt: string, index: number): string {
     .trim();
   return out ? `${out}\n` : "";
 }
+
+/**
+ * Split a prompt into the teacher's instructions (what the prompt box shows)
+ * and the reference sections (kept out of sight, still sent to the bot).
+ * joinReferences(split.instructions, split.references) puts them back, with
+ * references at the end; for such prompts the round trip is exact.
+ */
+export function splitReferences(prompt: string): { instructions: string; references: string } {
+  const refs = listReferences(prompt);
+  if (refs.length === 0) return { instructions: prompt, references: "" };
+  let instructions = "";
+  let references = "";
+  let cursor = 0;
+  for (const ref of refs) {
+    let cut = ref.start;
+    // Take up to two newlines before the heading with the reference.
+    for (let i = 0; i < 2 && cut > cursor && prompt[cut - 1] === "\n"; i++) cut--;
+    let after = ref.end;
+    if (prompt[after] === "\n") after++;
+    instructions += prompt.slice(cursor, cut);
+    references += `\n\n${prompt.slice(ref.start, ref.end).replace(/\s+$/, "")}\n`;
+    cursor = after;
+  }
+  instructions += prompt.slice(cursor);
+  return { instructions, references };
+}
+
+export function joinReferences(instructions: string, references: string): string {
+  return instructions + references;
+}

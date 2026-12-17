@@ -29,8 +29,10 @@ import {
   type TeachingAgentTemplate,
 } from '@/lib/prompt-builder/teaching-agent-templates';
 import {
+  joinReferences,
   listReferences,
   removeReference,
+  splitReferences,
   wrapReference,
 } from '@/lib/prompt-builder/reference-blocks';
 import {
@@ -483,11 +485,14 @@ export default function InstructionDoc({
       }
       const start = ta.selectionStart;
       const end = ta.selectionEnd;
-      const before = cur.slice(0, start);
+      // In the step layout the box shows the prompt without reference files.
+      const split = tabsEnabled ? splitReferences(cur) : { instructions: cur, references: '' };
+      const shown = split.instructions;
+      const before = shown.slice(0, start);
       // Keep inserted blocks on their own paragraph.
       const separator = before && !before.endsWith('\n') ? '\n\n' : '';
       const block = separator + insertion;
-      const next = before + block + cur.slice(end);
+      const next = joinReferences(before + block + shown.slice(end), split.references);
       valueRef.current = next;
       setValue(next);
       setDiffPreviewLines([]);
@@ -499,7 +504,7 @@ export default function InstructionDoc({
         ta.setSelectionRange(caret, caret);
       });
     },
-    [appId, readOnly]
+    [appId, readOnly, tabsEnabled]
   );
 
   const selectedTemplateId = useMemo(
@@ -1029,9 +1034,11 @@ export default function InstructionDoc({
               >
                 <textarea
                   ref={textareaRef}
-                  value={value}
+                  value={tabsEnabled ? splitReferences(value).instructions : value}
                   onChange={(event) => {
-                    const nextValue = event.target.value;
+                    const nextValue = tabsEnabled
+                      ? joinReferences(event.target.value, splitReferences(valueRef.current).references)
+                      : event.target.value;
                     valueRef.current = nextValue;
                     setValue(nextValue);
                     setDiffPreviewLines([]);
@@ -1378,7 +1385,8 @@ function ReferencePanel({
         </span>
       </div>
       <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-zinc-400">
-        The bot answers from these. For example: your syllabus, the exam scope, practice questions.
+        The bot reads these along with your prompt. For example: your syllabus, the exam scope, practice
+        questions.
       </p>
       {references.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">
