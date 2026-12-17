@@ -4764,7 +4764,7 @@ export default function AssistantPanel({
           body: JSON.stringify({
             appId,
             systemPrompt: basePrompt,
-            rounds: 5,
+            rounds: 2,
             cases: scripted.map((tc) => ({
               caseId: tc.id,
               profile: tc.studentProfile!,

@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     const rounds =
       typeof body.rounds === "number" && body.rounds >= 1 && body.rounds <= 8
         ? body.rounds
-        : 5;
+        : 2;
 
     const variability = normalizeVariability(app.variability);
 
