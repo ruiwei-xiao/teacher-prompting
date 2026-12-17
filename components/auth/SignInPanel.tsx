@@ -7,6 +7,7 @@ export default function SignInPanel({
   callbackUrl,
   googleEnabled,
   microsoftEnabled,
+  signUpEnabled = false,
   appearance = "adaptive",
   variant = "card",
   description = "Continue with Google or Microsoft to access your bots.",
@@ -14,6 +15,8 @@ export default function SignInPanel({
   callbackUrl: string;
   googleEnabled: boolean;
   microsoftEnabled: boolean;
+  /** Show "Create an account" (email sign-up needs an invite code). */
+  signUpEnabled?: boolean;
   appearance?: "adaptive" | "light";
   // "plain" drops the card border and shadow, for use inside a sidebar.
   variant?: "card" | "plain";
@@ -22,6 +25,53 @@ export default function SignInPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const socialConfigured = googleEnabled || microsoftEnabled;
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+
+  async function handleEmail(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      if (mode === "signup") {
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, name, inviteCode }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) {
+          setError(body.error || "Could not create the account.");
+          setBusy(false);
+          return;
+        }
+      }
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+      if (!result || result.error) {
+        setError("Email or password is incorrect.");
+        setBusy(false);
+        return;
+      }
+      window.location.href = callbackUrl;
+    } catch {
+      setError("Could not sign in. Please try again.");
+      setBusy(false);
+    }
+  }
+
+  const fieldClass = [
+    "h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-sky-500 focus:shadow-[0_0_0_3px_rgba(2,132,199,0.15)]",
+    appearance === "adaptive"
+      ? "dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+      : "",
+  ].join(" ");
 
   async function handleSocial(provider: "google" | "microsoft-entra-id") {
     setBusy(true);
@@ -61,7 +111,7 @@ export default function SignInPanel({
           adaptive ? "dark:text-zinc-100" : "",
         ].join(" ")}
       >
-        Sign in
+        {mode === "signup" ? "Create an account" : "Sign in"}
       </h1>
       <p
         className={[
@@ -69,10 +119,12 @@ export default function SignInPanel({
           adaptive ? "dark:text-zinc-400" : "",
         ].join(" ")}
       >
-        {description}
+        {mode === "signup"
+          ? "Sign up with your email and the invite code you were given."
+          : description}
       </p>
 
-      <div className="mt-5 space-y-3">
+      <div className={mode === "signup" ? "hidden" : "mt-5 space-y-3"}>
         <button
           type="button"
           onClick={() => void handleSocial("google")}
@@ -134,11 +186,102 @@ export default function SignInPanel({
                 : "",
             ].join(" ")}
           >
-            Google and Microsoft sign-in are not configured yet. Add the auth
-            provider environment variables to enable them.
+            Google and Microsoft sign-in are not configured yet. You can
+            still sign in with email.
           </div>
         )}
       </div>
+
+      {mode === "signin" && (
+        <div
+          className={[
+            "mt-5 flex items-center gap-3 text-xs text-slate-400",
+            adaptive ? "dark:text-zinc-500" : "",
+          ].join(" ")}
+        >
+          <span className="h-px flex-1 bg-slate-200 dark:bg-zinc-700" />
+          or with email
+          <span className="h-px flex-1 bg-slate-200 dark:bg-zinc-700" />
+        </div>
+      )}
+
+      <form onSubmit={(e) => void handleEmail(e)} className="mt-4 space-y-2.5">
+        {mode === "signup" && (
+          <input
+            type="text"
+            autoComplete="name"
+            placeholder="Your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className={fieldClass}
+          />
+        )}
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={fieldClass}
+        />
+        <input
+          type="password"
+          required
+          minLength={mode === "signup" ? 8 : undefined}
+          autoComplete={mode === "signup" ? "new-password" : "current-password"}
+          placeholder={mode === "signup" ? "Password (at least 8 characters)" : "Password"}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={fieldClass}
+        />
+        {mode === "signup" && (
+          <input
+            type="text"
+            required
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="Invite code"
+            value={inviteCode}
+            onChange={(e) => setInviteCode(e.target.value)}
+            className={[fieldClass, "uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal"].join(" ")}
+          />
+        )}
+        <button
+          type="submit"
+          disabled={busy}
+          className="pressable h-11 w-full rounded-xl bg-sky-600 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {busy
+            ? mode === "signup"
+              ? "Creating account…"
+              : "Signing in…"
+            : mode === "signup"
+              ? "Create account"
+              : "Sign in with email"}
+        </button>
+      </form>
+
+      {(signUpEnabled || mode === "signup") && (
+        <p
+          className={[
+            "mt-3 text-center text-xs text-slate-500",
+            adaptive ? "dark:text-zinc-400" : "",
+          ].join(" ")}
+        >
+          {mode === "signin" ? "Have an invite code? " : "Already have an account? "}
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "signin" ? "signup" : "signin");
+              setError("");
+            }}
+            className="font-medium text-sky-700 hover:underline dark:text-sky-400"
+          >
+            {mode === "signin" ? "Create an account" : "Sign in"}
+          </button>
+        </p>
+      )}
 
       {error && (
         <div

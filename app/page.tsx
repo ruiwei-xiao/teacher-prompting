@@ -1,3 +1,4 @@
+import { signUpOpen } from "@/lib/auth/invite-codes";
 import { auth } from "@/auth";
 import AppShell from "@/components/app-shell/AppShell";
 import LandingPreview from "@/components/auth/LandingPreview";
@@ -34,7 +35,8 @@ export default async function DashboardPage({
                 process.env.AUTH_MICROSOFT_ENTRA_ID_SECRET &&
                 process.env.AUTH_MICROSOFT_ENTRA_ID_ISSUER,
               )}
-              description="Sign in with Google or Microsoft to start building your bots."
+              signUpEnabled={signUpOpen()}
+              description="Sign in to start building your bots."
             />
           </div>
           <p className="mt-8 hidden text-xs text-slate-400 lg:block dark:text-zinc-500">

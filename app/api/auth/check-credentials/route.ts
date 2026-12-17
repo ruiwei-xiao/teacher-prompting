@@ -22,25 +22,22 @@ export async function POST(req: NextRequest) {
     const user = await getUserByEmail(email);
     if (!user) {
       return NextResponse.json(
-        { error: "No account found for this email." },
-        { status: 404 }
+        { error: "Email or password is incorrect." },
+        { status: 401 }
       );
     }
 
     if (!user.passwordHash) {
       return NextResponse.json(
-        {
-          error:
-            "This account uses social sign-in. Use Google or Microsoft instead.",
-        },
-        { status: 400 }
+        { error: "Email or password is incorrect." },
+        { status: 401 }
       );
     }
 
     const matches = await compare(password, user.passwordHash);
     if (!matches) {
       return NextResponse.json(
-        { error: "Incorrect password." },
+        { error: "Email or password is incorrect." },
         { status: 401 }
       );
     }
