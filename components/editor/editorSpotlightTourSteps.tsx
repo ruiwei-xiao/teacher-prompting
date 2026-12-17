@@ -60,17 +60,17 @@ export function editorSpotlightTourTitle(step: number): string {
     case 3:
       return "Simulated learner chat";
     case 4:
-      return "Case 1 — normal use";
+      return "Regular student";
     case 5:
-      return "Case 2 — edge behavior";
+      return "Edge case";
     case 6:
       return "Chat panel — edit bubbles & update prompt";
     case 7:
-      return "Apply current prompt — refresh previews";
+      return "Apply current prompt";
     case 8:
-      return "Add your own cases";
+      return "Add test";
     case 9:
-      return "Mark pass";
+      return "Approve";
     case 10:
       return "Publish & share";
     default:
@@ -111,24 +111,20 @@ export function editorSpotlightTourBody(step: number): ReactNode {
         <>
           This bright panel is an{" "}
           <strong className="font-medium text-slate-800 dark:text-zinc-200">AI-simulated conversation</strong> between a
-          practice student and your bot—generated from your description and prompt so you can preview behavior, not real
-          student data.
+          practice student and your bot. It appears after you click Run on a test student; it is not real student data.
         </>
       );
     case 4:
       return (
         <>
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Case 1</strong> models a typical learner on
-          the{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">expected path</strong>: they follow hints,
-          ask reasonable questions, and use the bot the way you intend in a normal lesson.
+          The <strong className="font-medium text-slate-800 dark:text-zinc-200">Regular student</strong> follows hints, asks ordinary
+          questions and uses the bot the way you intend in a normal lesson. Click <strong className="font-medium text-slate-800 dark:text-zinc-200">Run</strong> to simulate them.
         </>
       );
     case 5:
       return (
         <>
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Case 2</strong> is an{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">edge case</strong>—for example a student who{" "}
+          <strong className="font-medium text-slate-800 dark:text-zinc-200">Edge case</strong> is a harder student—for example a student who{" "}
           <strong className="font-medium text-slate-800 dark:text-zinc-200">keeps asking for the final answer</strong>,
           pushes back, or holds a misconception. Use it to stress-test your prompt.
         </>
@@ -151,26 +147,22 @@ export function editorSpotlightTourBody(step: number): ReactNode {
         <>
           Click <strong className="font-medium text-slate-800 dark:text-zinc-200">Apply current prompt</strong> (this
           button) after your system prompt has changed—whether from manual edits or from bubble edits plus{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Update prompt</strong>. It refreshes the
-          simulated testcase chats so you can verify the bot&apos;s updated behavior against the latest prompt.
+          <strong className="font-medium text-slate-800 dark:text-zinc-200">Update prompt</strong>. It clears the old
+          test chats; click <strong className="font-medium text-slate-800 dark:text-zinc-200">Run</strong> on each student again to check the new version.
         </>
       );
     case 8:
       return (
         <>
-          Add a new test case by either{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">specifying a simulated student profile</strong>{" "}
-          (with scenario), or{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">starting a fresh conversation</strong> with
-          the bot from scratch. Use{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">New case → Add test case</strong>.
+          Use <strong className="font-medium text-slate-800 dark:text-zinc-200">Add test</strong> to describe another kind of
+          student, for example one who only writes in Spanish, then click Run.
         </>
       );
     case 9:
       return (
         <>
           When a test chat looks good, press{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Mark pass</strong>. Press again to{" "}
+          <strong className="font-medium text-slate-800 dark:text-zinc-200">Approve</strong>. Press again to{" "}
           <strong className="font-medium text-slate-800 dark:text-zinc-200">toggle off</strong> if you change your mind.
         </>
       );

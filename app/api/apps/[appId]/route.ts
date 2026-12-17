@@ -235,6 +235,7 @@ export async function PATCH(
       typeof patch.variability !== "number" &&
       typeof patch.systemPrompt !== "string" &&
       !patch.builderState &&
+      typeof patch.assistedAuthoringMode !== "boolean" &&
       typeof patch.communitySubject !== "string" &&
       !patch.communityTags &&
       !patch.publishedAt &&

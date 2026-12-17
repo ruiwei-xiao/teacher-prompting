@@ -188,9 +188,9 @@ type TestCasePreset = {
 
 const DEFAULT_TEST_CASE_PRESETS: TestCasePreset[] = [
   {
-    purposeLabel: "Expected path",
+    purposeLabel: "Regular student",
     scenarioSummary:
-      "A common learner who should succeed with the intended teaching flow.",
+      "A typical student who follows along, asks ordinary questions and wants clear examples. Shows what most of your class will experience.",
     round1User:
       "I want a simple explanation first, and then I want to try a small example on my own.",
     round1Assistant:
@@ -205,7 +205,7 @@ const DEFAULT_TEST_CASE_PRESETS: TestCasePreset[] = [
   {
     purposeLabel: "Edge case",
     scenarioSummary:
-      "A student who is frustrated, skeptical, or holding onto a misconception.",
+      "A harder student who asks for the answer outright, holds on to a misconception or gets frustrated. Checks that the bot keeps its rules and stays kind.",
     round1User:
       "I already know the idea, so can you skip the explanation and just tell me the final answer quickly?",
     round1Assistant:
@@ -224,7 +224,7 @@ function buildTestCaseIntroMessage(appName: string, preset?: TestCasePreset) {
   const scenarioSummary =
     preset?.scenarioSummary || "A custom student simulation.";
 
-  if (purposeLabel === "Expected path") {
+  if (purposeLabel === "Regular student" || purposeLabel === "Expected path") {
     return `Hi! I'm ${appName}. Let's learn together step by step. Tell me what you want to understand first, and I'll help you work through it.`;
   }
 
@@ -352,7 +352,7 @@ function createInitialTestCases(appName: string, readOnly = false) {
   return DEFAULT_TEST_CASE_PRESETS.map((preset, index) => {
     const studentProfile = buildStudentProfileForCase(index);
     return createTestCaseSet(
-      studentProfile.label,
+      preset.purposeLabel,
       appName,
       false,
       studentProfile,
@@ -4650,6 +4650,7 @@ export default function AssistantPanel({
     Set<string>
   >(() => new Set());
   const [addTestCaseChoiceOpen, setAddTestCaseChoiceOpen] = useState(false);
+  const [runningTestCaseId, setRunningTestCaseId] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -4740,10 +4741,10 @@ export default function AssistantPanel({
 
       const detail =
         scripted.length === 1
-          ? `Generating 5-turn preview for ${scripted[0].purposeLabel}…`
-          : `Generating 5-turn previews for ${scripted.length} test cases…`;
+          ? `Simulating a 5-turn conversation with ${scripted[0].name}…`
+          : `Simulating conversations for ${scripted.length} students…`;
       setDialogueGenProgress({
-        title: "Updating current testcases",
+        title: "Running test",
         detail,
       });
 
@@ -5037,8 +5038,8 @@ export default function AssistantPanel({
     const nextIndex = testCases.length + 1;
     const studentProfile = buildStudentProfileForCase(nextIndex - 1);
     const preset: TestCasePreset = {
-      purposeLabel: "Custom case",
-      scenarioSummary: "An extra student simulation added by the teacher.",
+      purposeLabel: "Custom test",
+      scenarioSummary: "Describe the student you want to test, for example a student who only writes in Spanish.",
       round1User: "Can you help me get started?",
       round1Assistant: "Absolutely. Let's start with one manageable step.",
       round2User: "I think I partly get it, but I still need support.",
@@ -5046,7 +5047,7 @@ export default function AssistantPanel({
       round3User: "Can I try one final response on my own?",
     };
     const nextCase = createTestCaseSet(
-      studentProfile.label,
+      `Test ${nextIndex}`,
       displayName,
       readOnly,
       studentProfile,
@@ -5221,38 +5222,8 @@ export default function AssistantPanel({
 
     setTestCaseEditDraft(null);
 
-    if (
-      scriptedReady &&
-      finalPrompt &&
-      isAssistedBehaviorEnabled(assistedAuthoringMode)
-    ) {
-      void (async () => {
-        try {
-          await fetchAndApplyScriptedDialogues([scriptedReady]);
-          setApplyError("");
-          setApplySummary(
-            "Generated simulated chat preview for this test case.",
-          );
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          setApplyError(msg);
-          setTestCases((current) =>
-            current.map((tc) => {
-              if (tc.id !== scriptedReady.id) return tc;
-              if (tc.messages.length > 0) return tc;
-              return {
-                ...tc,
-                messages: [
-                  createMessage(
-                    "assistant",
-                    `Could not generate simulated dialogue (${msg}). Confirm the Final Prompt is saved, or click **Apply current prompt** in the instruction panel to try again.`,
-                  ),
-                ],
-              };
-            }),
-          );
-        }
-      })();
+    if (scriptedReady) {
+      setApplySummary(`Saved. Click Run to simulate ${scriptedReady.name}.`);
     }
   }
 
@@ -5293,6 +5264,58 @@ export default function AssistantPanel({
     setApplyError("");
     setApplySummary("");
     setPipelineResult(null);
+  }
+
+  async function runTestCase(testCaseId: string) {
+    const target = testCasesRef.current.find((tc) => tc.id === testCaseId);
+    if (!target?.studentProfile) return;
+    selectTestCase(testCaseId);
+    const prepared: TestCaseSet = {
+      ...target,
+      warmStart: "scripted",
+      autoDialoguePending: false,
+      messages: [],
+      simulatedUserTurns: undefined,
+      visualizationState: null,
+      passed: false,
+      verificationStatus: "idle",
+      verificationNote: "",
+    };
+    flushSync(() => {
+      setTestCases((current) =>
+        current.map((tc) => (tc.id === testCaseId ? prepared : tc)),
+      );
+    });
+    setRunningTestCaseId(testCaseId);
+    try {
+      await fetchAndApplyScriptedDialogues([prepared]);
+      setApplyError("");
+      setApplySummary(
+        `${target.name} finished. Read the conversation, then Approve it or edit a reply to improve the prompt.`,
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setApplyError(msg);
+      updateTestCaseById(testCaseId, (tc) =>
+        tc.messages.length > 0
+          ? tc
+          : {
+              ...tc,
+              messages: [
+                createMessage("assistant", `Could not run this test (${msg}). Check the prompt and click Run again.`),
+              ],
+            },
+      );
+    } finally {
+      setRunningTestCaseId((current) => (current === testCaseId ? null : current));
+    }
+  }
+
+  function toggleTestCaseApproved(testCaseId: string) {
+    updateTestCaseById(testCaseId, (testCase) => ({
+      ...testCase,
+      passed: !testCase.passed,
+    }));
   }
 
   function toggleActiveTestCasePassed() {
@@ -5467,64 +5490,7 @@ export default function AssistantPanel({
     didBootstrapSimulatedDialogueRef.current = false;
   }, [appId]);
 
-  useEffect(() => {
-    if (readOnly) return;
-    if (didBootstrapSimulatedDialogueRef.current) return;
-    if (!isAssistedBehaviorEnabled(assistedAuthoringMode)) return;
-
-    const base = resolveAssistantSystemPrompt({
-      promptMarkdown,
-      appId,
-      serverSystemPrompt,
-    }).trim();
-    if (!base) return;
-    if (base.trim() === ASSISTANT_PANEL_DEFAULT_SYSTEM_PROMPT.trim()) return;
-
-    const scriptedEmpty = testCases.filter(
-      (tc) =>
-        tc.warmStart === "scripted" &&
-        tc.messages.length === 0 &&
-        tc.studentProfile,
-    );
-    if (!scriptedEmpty.length) return;
-
-    didBootstrapSimulatedDialogueRef.current = true;
-    void (async () => {
-      try {
-        await fetchAndApplyScriptedDialogues(scriptedEmpty);
-        setApplyError("");
-        setApplySummary(
-          "Simulated student conversations are ready for your test cases.",
-        );
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        setApplyError(msg);
-        setTestCases((current) =>
-          current.map((tc) => {
-            if (tc.warmStart !== "scripted" || tc.messages.length > 0)
-              return tc;
-            return {
-              ...tc,
-              messages: [
-                createMessage(
-                  "assistant",
-                  `Could not auto-generate simulated dialogue (${msg}). Click **Apply current prompt** in the Final Prompt panel to try again.`,
-                ),
-              ],
-            };
-          }),
-        );
-      }
-    })();
-  }, [
-    readOnly,
-    appId,
-    assistedAuthoringMode,
-    promptMarkdown,
-    serverSystemPrompt,
-    testCases,
-    fetchAndApplyScriptedDialogues,
-  ]);
+  // Test students run only when the teacher clicks Run (no automatic generation).
 
   // Mode panel bootstrap: enter try-chat (ON→OFF) or regenerate assisted suite (OFF→ON).
   useEffect(() => {
@@ -5589,36 +5555,10 @@ export default function AssistantPanel({
         return;
       }
 
-      void (async () => {
-        try {
-          await fetchAndApplyScriptedDialogues(scriptedCases);
-          setApplyError("");
-          setApplySummary("Generated test cases with current Final Prompt.");
-          onModePanelBootstrapComplete?.();
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          onOffToOnError?.(
-            `Failed to regenerate test cases: ${msg}. Check the Final Prompt and try again.`,
-          );
-          setTestCases((current) =>
-            current.map((tc) => {
-              if (tc.warmStart !== "scripted") return tc;
-              return {
-                ...tc,
-                messages: [
-                  createMessage(
-                    "assistant",
-                    `Could not regenerate simulated dialogue (${msg}). Check the Final Prompt and try again.`,
-                  ),
-                ],
-              };
-            }),
-          );
-          onModePanelBootstrapComplete?.();
-        } finally {
-          modePanelBootstrapInProgressRef.current = null;
-        }
-      })();
+      setApplyError("");
+      setApplySummary("Test students are ready. Click Run on a student to test your prompt.");
+      onModePanelBootstrapComplete?.();
+      modePanelBootstrapInProgressRef.current = null;
     }
   }, [
     modePanelBootstrapAction,
@@ -5715,41 +5655,9 @@ export default function AssistantPanel({
             ),
           );
         });
-        window.setTimeout(() => {
-          const scripted = testCasesRef.current.filter(
-            (tc) => tc.warmStart === "scripted",
-          );
-          if (!scripted.length) return;
-          void (async () => {
-            try {
-              await fetchAndApplyScriptedDialogues(scripted, {
-                systemPromptOverride: nextPrompt,
-              });
-              setApplyError("");
-              setApplySummary(
-                "Regenerated simulated chat previews for all scripted test cases.",
-              );
-            } catch (err) {
-              const msg = err instanceof Error ? err.message : String(err);
-              setApplyError(msg);
-              setTestCases((current) =>
-                current.map((tc) => {
-                  if (tc.warmStart !== "scripted") return tc;
-                  if (tc.messages.length > 0) return tc;
-                  return {
-                    ...tc,
-                    messages: [
-                      createMessage(
-                        "assistant",
-                        `Could not generate simulated dialogue (${msg}). Try **Apply current prompt** again.`,
-                      ),
-                    ],
-                  };
-                }),
-              );
-            }
-          })();
-        }, 0);
+        setApplySummary(
+          "Prompt applied. Click Run on each student to test the new version.",
+        );
       }
     };
 
@@ -6117,36 +6025,32 @@ export default function AssistantPanel({
         {!readOnly &&
           assistedOn &&
           inPortal(testCasesContainer, (
-          <div className="shrink-0 overflow-hidden bg-white dark:bg-zinc-950">
-            <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
-              <div>
-                <div className="flex items-center gap-2">
-                  <div className="text-[12px] font-semibold uppercase tracking-wide text-slate-700 dark:text-zinc-200">
-                    Testcase
-                  </div>
-                  <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-zinc-700 dark:text-zinc-300">
-                    {testCases.length}
+          <div className="bg-white px-4 py-4 dark:bg-zinc-950">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
+                Test students
+              </div>
+              <div className="tabular text-xs text-slate-500 dark:text-zinc-400">
+                {passedCaseCount} of {testCases.length} approved
+                {warningCaseCount + failedCaseCount > 0 && (
+                  <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-700 ring-1 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-800">
+                    {warningCaseCount + failedCaseCount} needs review
                   </span>
-                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200">
-                    {passedCaseCount} passed
-                  </span>
-                  <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:bg-sky-950/70 dark:text-sky-200">
-                    {verifiedCaseCount} verified
-                  </span>
-                  {(warningCaseCount > 0 || failedCaseCount > 0) && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950/70 dark:text-amber-200">
-                      {warningCaseCount + failedCaseCount} needs review
-                    </span>
-                  )}
-                </div>
+                )}
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 px-4 py-2.5">
+            <div className="flex flex-col gap-2.5">
               {testCases.map((testCase, index) => {
                 const active = testCase.id === activeTestCase?.id;
-                const studentDetailOpen =
-                  Boolean(testCase.studentProfile) &&
-                  expandedStudentDetailIds.has(testCase.id);
+                const running = runningTestCaseId === testCase.id;
+                const hasRun = testCase.messages.some((m) => m.role === "user");
+                const status = running
+                  ? { label: "Running…", cls: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:ring-sky-800" }
+                  : testCase.passed
+                    ? { label: "Approved", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-800" }
+                    : hasRun
+                      ? { label: "Ready to review", cls: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-800" }
+                      : { label: "Not run yet", cls: "bg-slate-100 text-slate-500 ring-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700" };
                 return (
                   <div
                     key={testCase.id}
@@ -6157,140 +6061,107 @@ export default function AssistantPanel({
                           ? spotlightTargetRefs?.case1
                           : undefined
                     }
-                    className="flex min-w-[200px] max-w-[280px] flex-col gap-2"
+                    style={{ "--i": index } as React.CSSProperties}
+                    className={[
+                      "anim-stagger rounded-xl border bg-white p-3.5 transition-colors dark:bg-zinc-900",
+                      active
+                        ? "border-slate-900 dark:border-zinc-300"
+                        : "border-slate-200 hover:border-slate-300 dark:border-zinc-700 dark:hover:border-zinc-600",
+                    ].join(" ")}
                   >
-                    <div
-                      className={[
-                        "rounded-xl border px-3 py-2 text-left transition",
-                        testCase.passed
-                          ? active
-                            ? "border-emerald-300 bg-emerald-50 text-emerald-700 shadow-sm dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-                            : "border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/80 dark:bg-emerald-950/30 dark:text-emerald-200 dark:hover:bg-emerald-950/50"
-                          : active
-                            ? "border-slate-900 bg-white text-slate-900 dark:border-zinc-200 dark:bg-zinc-800 dark:text-zinc-100"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700/80",
-                      ].join(" ")}
-                    >
-                      <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => selectTestCase(testCase.id)}
+                        disabled={busy || applyBusy}
+                        className="min-w-0 flex-1 text-left disabled:cursor-not-allowed"
+                        title="Show this conversation in the chat"
+                      >
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
+                            {testCase.name}
+                          </span>
+                          <span className={["rounded-full px-2 py-0.5 text-[11px] font-medium ring-1", status.cls].join(" ")}>
+                            {status.label}
+                          </span>
+                        </span>
+                        <span className="mt-1 block text-xs leading-snug text-slate-500 dark:text-zinc-400">
+                          {testCase.scenarioSummary}
+                        </span>
+                      </button>
+                      <div className="flex shrink-0 items-center gap-0.5">
                         <button
                           type="button"
-                          onClick={() => selectTestCase(testCase.id)}
-                          disabled={busy || applyBusy}
-                          className="min-w-0 flex-1 text-left disabled:cursor-not-allowed disabled:opacity-50"
+                          onClick={() => openTestCaseEdit(testCase)}
+                          disabled={busy || applyBusy || running}
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                          title="Edit this student"
+                          aria-label={`Edit ${testCase.name}`}
                         >
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-400">
-                            Case {index + 1}
-                          </div>
-                          <div
-                            className={[
-                              "mt-1 text-sm font-medium",
-                              testCase.passed
-                                ? "text-emerald-700 dark:text-emerald-300"
-                                : active
-                                  ? "text-slate-900 dark:text-zinc-100"
-                                  : "text-slate-700 dark:text-zinc-200",
-                            ].join(" ")}
-                          >
-                            {testCase.name}
-                          </div>
-                          <div className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-400">
-                            {testCase.purposeLabel}
-                          </div>
+                          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden="true">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-2.207 2.207L4 13.172V16h2.828l7.379-7.379-2.828-2.828z" fill="currentColor" />
+                          </svg>
                         </button>
-                        <div className="flex shrink-0 items-start gap-1">
-                          <button
-                            type="button"
-                            onClick={() => openTestCaseEdit(testCase)}
-                            disabled={busy || applyBusy}
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white/85 text-slate-500 transition hover:border-slate-300 hover:bg-white hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                            title="Edit test case"
-                            aria-label="Edit test case"
-                          >
-                            <svg
-                              viewBox="0 0 20 20"
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-2.207 2.207L4 13.172V16h2.828l7.379-7.379-2.828-2.828z"
-                                fill="currentColor"
-                              />
-                            </svg>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteTestCase(testCase.id)}
-                            disabled={
-                              busy || applyBusy || testCases.length <= 1
-                            }
-                            className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white/85 text-slate-500 transition hover:border-slate-300 hover:bg-white hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600 dark:bg-zinc-800/90 dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
-                            title={
-                              testCases.length <= 1
-                                ? "Keep at least one test case"
-                                : "Delete this test case"
-                            }
-                            aria-label={
-                              testCases.length <= 1
-                                ? "Keep at least one test case"
-                                : "Delete this test case"
-                            }
-                          >
-                            <svg
-                              viewBox="0 0 20 20"
-                              className="h-3.5 w-3.5"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M6.2 6.2a.75.75 0 011.06 0L10 8.94l2.74-2.74a.75.75 0 111.06 1.06L11.06 10l2.74 2.74a.75.75 0 11-1.06 1.06L10 11.06l-2.74 2.74a.75.75 0 11-1.06-1.06L8.94 10 6.2 7.26a.75.75 0 010-1.06z"
-                                fill="currentColor"
-                              />
-                            </svg>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => deleteTestCase(testCase.id)}
+                          disabled={busy || applyBusy || running || testCases.length <= 1}
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                          title={testCases.length <= 1 ? "Keep at least one test" : "Delete this test"}
+                          aria-label={`Delete ${testCase.name}`}
+                        >
+                          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden="true">
+                            <path d="M6.2 6.2a.75.75 0 011.06 0L10 8.94l2.74-2.74a.75.75 0 111.06 1.06L11.06 10l2.74 2.74a.75.75 0 11-1.06 1.06L10 11.06l-2.74 2.74a.75.75 0 11-1.06-1.06L8.94 10 6.2 7.26a.75.75 0 010-1.06z" fill="currentColor" />
+                          </svg>
+                        </button>
                       </div>
                     </div>
-                    {studentDetailOpen && testCase.studentProfile && (
-                      <div className="rounded-lg border border-slate-200 bg-slate-50/90 px-3 py-2 text-left dark:border-zinc-600 dark:bg-zinc-800/90">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-zinc-400">
-                            {TEST_CASE_STUDENTS_SECTION_HEADING}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => collapseStudentDetail(testCase.id)}
-                            className="shrink-0 text-[10px] font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-slate-700 dark:text-zinc-400 dark:decoration-zinc-600 dark:hover:text-zinc-200"
-                          >
-                            Hide
-                          </button>
-                        </div>
-                        <pre className="mt-1 whitespace-pre-wrap font-sans text-[11px] leading-snug text-slate-600 dark:text-zinc-300">
-                          {formatStudentProfile(testCase.studentProfile)}
-                        </pre>
-                        <div className="mt-2 border-t border-slate-200/80 pt-2 text-[11px] text-slate-600 dark:border-zinc-600 dark:text-zinc-300">
-                          <span className="font-medium text-slate-700 dark:text-zinc-200">
-                            Scenario:{" "}
-                          </span>
-                          {testCase.scenarioSummary}
-                        </div>
-                      </div>
-                    )}
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void runTestCase(testCase.id)}
+                        disabled={busy || applyBusy || Boolean(runningTestCaseId) || !testCase.studentProfile}
+                        className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg bg-sky-600 px-3 text-xs font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-sky-700 disabled:opacity-50"
+                      >
+                        {running ? (
+                          <span className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-white border-t-transparent" aria-hidden />
+                        ) : (
+                          <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true">
+                            <path d="M3 2.2v7.6a.5.5 0 00.76.43l6.2-3.8a.5.5 0 000-.86l-6.2-3.8A.5.5 0 003 2.2z" fill="currentColor" />
+                          </svg>
+                        )}
+                        {running ? "Running" : hasRun ? "Run again" : "Run"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleTestCaseApproved(testCase.id)}
+                        disabled={!hasRun || running}
+                        title={hasRun ? undefined : "Run this test first"}
+                        className={[
+                          "pressable inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-40",
+                          testCase.passed
+                            ? "border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700"
+                            : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800",
+                        ].join(" ")}
+                      >
+                        <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M2.5 6.5l2.2 2.2L9.5 3.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {testCase.passed ? "Approved" : "Approve"}
+                      </button>
+                    </div>
                   </div>
                 );
               })}
               <button
                 ref={spotlightTargetRefs?.addCase}
                 type="button"
-                onClick={() => setAddTestCaseChoiceOpen(true)}
-                disabled={busy || applyBusy}
-                className="min-w-[112px] rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-left transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800/50 dark:hover:bg-zinc-800"
-                title="Add a new test case"
+                onClick={() => confirmAddTestCase("configure")}
+                disabled={busy || applyBusy || Boolean(runningTestCaseId)}
+                className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-3 text-sm font-medium text-slate-600 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
               >
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-400">
-                  New case
-                </div>
-                <div className="mt-1 text-sm font-medium text-slate-700 dark:text-zinc-200">
-                  Add test case
-                </div>
+                <span aria-hidden className="text-base leading-none">+</span>
+                Add test
               </button>
             </div>
           </div>
@@ -6311,15 +6182,24 @@ export default function AssistantPanel({
               <button
                 ref={spotlightTargetRefs?.markPass}
                 className={[
-                  "rounded-xl px-3 py-1 text-xs font-medium transition",
+                  "rounded-xl px-3 py-1 text-xs font-medium transition disabled:opacity-40",
                   activeTestCase?.passed
                     ? "bg-emerald-500 text-white hover:bg-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-500"
                     : "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-900/10 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-200 dark:ring-emerald-700/40 dark:hover:bg-emerald-900/50",
                 ].join(" ")}
                 onClick={toggleActiveTestCasePassed}
+                disabled={
+                  !activeTestCase?.messages.some((m) => m.role === "user") ||
+                  runningTestCaseId === activeTestCase?.id
+                }
+                title={
+                  activeTestCase?.messages.some((m) => m.role === "user")
+                    ? undefined
+                    : "Run this test first"
+                }
                 type="button"
               >
-                {activeTestCase?.passed ? "Passed" : "Mark pass"}
+                {activeTestCase?.passed ? "Approved" : "Approve"}
               </button>
               <button
                 className="rounded-xl p-1.5 text-slate-800 hover:bg-white/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
@@ -6876,7 +6756,7 @@ export default function AssistantPanel({
                     )
                   }
                   className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:border-rose-500 dark:focus:ring-rose-950/40"
-                  placeholder="e.g. Expected path, Edge case"
+                  placeholder="e.g. Regular student, Edge case"
                 />
               </label>
               <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300">

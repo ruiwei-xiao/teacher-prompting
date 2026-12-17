@@ -601,6 +601,21 @@ export default function EditorPage({
     editorTab,
   ]);
 
+  const [enablingTesting, setEnablingTesting] = useState(false);
+  const enableTesting = useCallback(async () => {
+    setEnablingTesting(true);
+    try {
+      const res = await fetch(`/api/apps/${appId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assistedAuthoringMode: true }),
+      });
+      if (res.ok) setAssistedAuthoringMode(true);
+    } finally {
+      setEnablingTesting(false);
+    }
+  }, [appId]);
+
   const replayEditorGuide = useCallback(() => {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(editorSpotlightTourStorageKey(appId));
@@ -809,10 +824,22 @@ export default function EditorPage({
                   testingPanel={
                     <div className="h-full">
                       {modeHydrated && !assistedAuthoringMode && (
-                        <div className="m-4 rounded-2xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500 dark:border-zinc-700 dark:text-zinc-400">
-                          Test cases are part of assisted mode. Turn it on in
-                          Settings (the gear icon) to generate simulated
-                          students, or try your bot in the chat on the right.
+                        <div className="anim-fade m-4 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center dark:border-zinc-700">
+                          <p className="text-sm font-medium text-slate-800 dark:text-zinc-100">
+                            Testing is off for this bot
+                          </p>
+                          <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-zinc-400">
+                            Turn it on to get a regular student and an edge-case
+                            student you can run against your prompt and approve.
+                          </p>
+                          <button
+                            type="button"
+                            disabled={enablingTesting}
+                            onClick={() => void enableTesting()}
+                            className="pressable mt-3 rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-60"
+                          >
+                            {enablingTesting ? "Turning on…" : "Turn on testing"}
+                          </button>
                         </div>
                       )}
                       <div ref={setTestCasesHost} />

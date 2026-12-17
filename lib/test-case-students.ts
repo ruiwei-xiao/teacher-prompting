@@ -9,14 +9,14 @@ export type StudentProfile = {
 export const DEFAULT_TEST_CASE_STUDENTS: StudentProfile[] = [
   {
     id: "student-1",
-    label: "Student 1",
+    label: "Regular student",
     gradeLevel: "Grade 8",
     knowledgeLevel: "Mainstream learner; has partial background knowledge and benefits from clear examples and guided practice.",
     personality: "Curious and cooperative. Will usually follow the intended learning flow and respond to scaffolding.",
   },
   {
     id: "student-2",
-    label: "Student 2",
+    label: "Edge-case student",
     gradeLevel: "Grade 10",
     knowledgeLevel: "Mixed understanding; can tackle tougher concepts but has some misconceptions and may resist support.",
     personality: "Independent and slightly skeptical. More likely to challenge the bot, rush, or show frustration.",

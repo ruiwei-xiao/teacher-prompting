@@ -73,7 +73,7 @@ const INSTRUCTION_DOC_TABS: { id: InstructionDocTab; label: string; hint: string
   {
     id: 'testing',
     label: 'Testing',
-    hint: 'Test cases play simulated students. Pick one to run it in the chat.',
+    hint: 'Click Run to let a simulated student chat with your bot. Read the chat on the right, then Approve it.',
   },
 ];
 
