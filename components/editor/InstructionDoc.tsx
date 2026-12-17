@@ -1,5 +1,6 @@
 'use client';
 
+import { promptSeedFromDescription } from '@/lib/app-store/default-description';
 import {
   useCallback,
   useEffect,
@@ -13,6 +14,8 @@ import type { CSSProperties, RefObject } from 'react';
 import { useParams } from 'next/navigation';
 import type { PromptBuilderState } from '@/lib/app-store/types';
 import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
+import RichPromptEditor from './RichPromptEditor';
+import { listFillIns } from '@/lib/prompt-builder/fill-ins';
 import {
   readLegacyBuilderState,
   readStoredPrompt,
@@ -513,6 +516,26 @@ export default function InstructionDoc({
   );
   const selectedTemplate = TEACHING_AGENT_TEMPLATES.find((t) => t.id === selectedTemplateId) ?? null;
   const references = useMemo(() => listReferences(value), [value]);
+  // The formatted editor is used in the step layout. A live shared session
+  // keeps the plain textarea, which the live sync is built on.
+  const richPrompt = tabsEnabled && !sharing.live;
+  const fillIns = useMemo(
+    () => (richPrompt ? listFillIns(splitReferences(value).instructions) : []),
+    [richPrompt, value]
+  );
+  const onInstructionsChange = useCallback(
+    (text: string) => {
+      const nextValue = tabsEnabled
+        ? joinReferences(text, splitReferences(valueRef.current).references)
+        : text;
+      valueRef.current = nextValue;
+      setValue(nextValue);
+      setDiffPreviewLines([]);
+      setDiffSummary('');
+      savePromptText(nextValue, appId);
+    },
+    [appId, tabsEnabled]
+  );
   const [attaching, setAttaching] = useState(false);
 
   useEffect(() => {
@@ -618,8 +641,7 @@ export default function InstructionDoc({
               serverPrompt = body.app.systemPrompt;
             }
             serverFallback =
-              (typeof body.app.description === 'string' ? body.app.description.trim() : '') ||
-              '';
+              promptSeedFromDescription(body.app.description);
             if (body.app.builderState && typeof body.app.builderState === 'object') {
               serverBuilder = body.app.builderState as PromptBuilderState;
             }
@@ -1048,23 +1070,35 @@ export default function InstructionDoc({
                 ].join(' ')}
                 {...promptFileDragProps}
               >
-                <textarea
-                  ref={textareaRef}
-                  value={tabsEnabled ? splitReferences(value).instructions : value}
-                  onChange={(event) => {
-                    const nextValue = tabsEnabled
-                      ? joinReferences(event.target.value, splitReferences(valueRef.current).references)
-                      : event.target.value;
-                    valueRef.current = nextValue;
-                    setValue(nextValue);
-                    setDiffPreviewLines([]);
-                    setDiffSummary('');
-                    savePromptText(nextValue, appId);
-                  }}
-                  className="min-h-0 w-full flex-1 resize-none overflow-y-auto bg-transparent px-4 py-3 text-sm leading-7 text-slate-800 outline-none dark:text-zinc-100 dark:placeholder:text-zinc-400"
-                  spellCheck={false}
-                  {...promptFileDragProps}
-                />
+                {richPrompt ? (
+                  <>
+                    {fillIns.length > 0 && (
+                      <div className="anim-fade flex shrink-0 items-center gap-2 border-b border-rose-100 bg-rose-50/60 px-4 py-2 text-xs text-rose-700 dark:border-rose-950 dark:bg-rose-950/30 dark:text-rose-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden />
+                        <span>
+                          {fillIns.length === 1
+                            ? '1 spot to fill in for your course.'
+                            : `${fillIns.length} spots to fill in for your course.`}{' '}
+                          Click a highlighted part and type over it.
+                        </span>
+                      </div>
+                    )}
+                    <RichPromptEditor
+                      value={splitReferences(value).instructions}
+                      onChange={onInstructionsChange}
+                      className="min-h-0 w-full flex-1 overflow-hidden"
+                    />
+                  </>
+                ) : (
+                  <textarea
+                    ref={textareaRef}
+                    value={tabsEnabled ? splitReferences(value).instructions : value}
+                    onChange={(event) => onInstructionsChange(event.target.value)}
+                    className="min-h-0 w-full flex-1 resize-none overflow-y-auto bg-transparent px-4 py-3 text-sm leading-7 text-slate-800 outline-none dark:text-zinc-100 dark:placeholder:text-zinc-400"
+                    spellCheck={false}
+                    {...promptFileDragProps}
+                  />
+                )}
                 <div
                   className="shrink-0 border-t border-slate-200 bg-slate-50/90 dark:border-zinc-800 dark:bg-zinc-950/80"
                   {...promptFileDragProps}

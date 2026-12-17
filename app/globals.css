@@ -450,3 +450,26 @@ html.dark .pane-surface {
     transition-duration: 0ms;
   }
 }
+
+/* Prompt editor: parts of a template the teacher must fill in */
+.rich-prompt .prompt-fill-in {
+  border-radius: 4px;
+  padding: 1px 3px;
+  background: rgb(255 228 230 / 0.8);
+  color: rgb(190 18 60);
+  box-shadow: inset 0 0 0 1px rgb(253 164 175);
+  cursor: pointer;
+  transition: background-color var(--duration-ui, 150ms) ease;
+}
+.rich-prompt .prompt-fill-in:hover {
+  background: rgb(254 205 211);
+}
+.dark .rich-prompt .prompt-fill-in {
+  background: rgb(136 19 55 / 0.35);
+  color: rgb(253 164 175);
+  box-shadow: inset 0 0 0 1px rgb(190 18 60 / 0.6);
+}
+/* Empty paragraphs (blank lines) are half a line tall */
+.rich-prompt p:has(> br:only-child) {
+  line-height: 0.875rem;
+}

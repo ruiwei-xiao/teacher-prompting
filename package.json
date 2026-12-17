@@ -15,6 +15,7 @@
         "@lexical/markdown": "^0.35.0",
         "@lexical/react": "^0.35.0",
         "@lexical/rich-text": "^0.35.0",
+        "@lexical/text": "^0.35.0",
         "@lexical/yjs": "^0.35.0",
         "@liveblocks/client": "^3.24.0",
         "@liveblocks/node": "^3.24.0",

@@ -1,3 +1,4 @@
+import { promptSeedFromDescription } from "@/lib/app-store/default-description";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { createApp, listApps } from "@/lib/app-store/store";
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
     const now = new Date().toISOString();
     const descriptionTrimmed =
       typeof description === "string" ? description.trim() : "";
+    const seedsPrompt = Boolean(promptSeedFromDescription(descriptionTrimmed));
     const defaults = createDefaultBotFields();
 
     const app: AppConfig = {
@@ -115,7 +117,7 @@ export async function POST(req: NextRequest) {
       model,
       apiKey: "",
       variability: normalizeVariability(DEFAULT_VARIABILITY),
-      ...(descriptionTrimmed ? { systemPrompt: descriptionTrimmed } : {}),
+      ...(seedsPrompt ? { systemPrompt: descriptionTrimmed } : {}),
       assistedAuthoringMode: defaults.assistedAuthoringMode,
       createdAt: now,
       updatedAt: now,

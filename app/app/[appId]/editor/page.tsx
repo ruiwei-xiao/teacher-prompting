@@ -1,4 +1,5 @@
 "use client";
+import { promptSeedFromDescription } from "@/lib/app-store/default-description";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import EditorChrome from "@/components/editor/EditorChrome";
 import EditorTestcaseSpotlight from "@/components/editor/EditorTestcaseSpotlight";
@@ -259,9 +260,7 @@ export default function EditorPage({
             (typeof body.app.systemPrompt === "string"
               ? body.app.systemPrompt.trim()
               : "") ||
-            (typeof body.app.description === "string"
-              ? body.app.description.trim()
-              : "");
+            promptSeedFromDescription(body.app.description);
           const localDraft = readStoredPrompt(appId);
           if (
             serverPrompt &&

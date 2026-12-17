@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DEFAULT_BOT_DESCRIPTION } from "@/lib/app-store/default-description";
 import { DEFAULT_MODEL_SELECTION } from "@/lib/app-store/model-selection";
 import { buildCreateAppRequestBody } from "@/lib/workspace-ui/create";
 
@@ -13,7 +14,7 @@ export default function CreateAppForm({
   workspaceId?: string;
 }) {
   const [name, setName] = useState("PAICraft");
-  const [desc, setDesc] = useState("Support for course learning objectives");
+  const [desc, setDesc] = useState(DEFAULT_BOT_DESCRIPTION);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
