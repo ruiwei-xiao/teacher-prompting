@@ -25,34 +25,42 @@ const TEMPLATES = [
   {
     id: "syllabus",
     name: "Syllabus Bot",
+    audience: "Student-facing",
     tint: "bg-amber-50 dark:bg-amber-950/30",
     lines: ["When is the midterm?", "Week 7, in class."],
   },
   {
     id: "exam",
-    name: "Exam Preparation",
+    name: "Exam Preparation Bot",
+    audience: "Student-facing",
     tint: "bg-rose-50 dark:bg-rose-950/30",
     lines: ["Quiz me on loops", "What does range(3) give?"],
   },
   {
     id: "design",
-    name: "Instructional Design",
+    name: "Instructional Design Bot",
+    audience: "Teacher-facing",
     tint: "bg-emerald-50 dark:bg-emerald-950/30",
     lines: ["Draft a lab activity", "Who is it for?"],
   },
 ];
 const PICKED_TEMPLATE = 1;
 
-const PROMPT_HEAD = "Teaching template: Exam Preparation";
+const PROMPT_HEAD = "Teaching template: Exam Preparation Bot";
+const FILL_IN = "[course code and name]";
+const FILLED = "CSC108 Intro to Programming";
 const PROMPT_TYPED =
-  "Quiz one question at a time. Never give the answer first: ask the student to try, then give a hint.";
+  "Give hints before full solutions, and explain why a wrong answer is wrong.";
 const REFERENCE_FILE = "Midterm scope.pdf";
 
 const PICK_AT = 28;
 const PROMPT_START = 60;
-const TYPE_SPEED = 2; // characters per tick
-const TYPE_END =
-  PROMPT_START + 10 + Math.ceil(PROMPT_TYPED.length / TYPE_SPEED);
+const FILL_START = PROMPT_START + 22; // teacher clicks the fill-in and types
+const FILL_SPEED = 2; // characters per tick
+const FILL_END = FILL_START + Math.ceil(FILLED.length / FILL_SPEED);
+const TYPE_START = FILL_END + 12;
+const TYPE_SPEED = 2;
+const TYPE_END = TYPE_START + Math.ceil(PROMPT_TYPED.length / TYPE_SPEED);
 const REFERENCE_AT = TYPE_END + 10;
 const TESTING_START = REFERENCE_AT + 34;
 const RUN_REGULAR_AT = TESTING_START + 14;
@@ -64,6 +72,11 @@ const APPROVE_EDGE_AT = READY_EDGE_AT + 14;
 const INSTRUCTOR_LOOP = APPROVE_EDGE_AT + 60;
 
 const STEPS = ["Template Library", "Prompt", "Testing"];
+const STEP_HINTS = [
+  "Pick one teaching template as the starting point. You can switch it later.",
+  "Write the instructions your bot follows, and upload reference files such as your syllabus or exam scope.",
+  "Click Run to let a simulated student chat with your bot. Read the chat, then Approve it.",
+];
 
 // --- Students -------------------------------------------------------------
 
@@ -270,7 +283,11 @@ function InstructorCard({ tick }: { tick: number }) {
           ))}
         </div>
 
-        <div className="h-48 overflow-hidden p-3">
+        <div className="border-b border-slate-100 px-3 py-1.5 text-[9.5px] text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
+          {STEP_HINTS[step]}
+        </div>
+
+        <div className="h-52 overflow-hidden p-3">
           {step === 0 && <TemplateStep tick={tick} />}
           {step === 1 && <PromptStep tick={tick} />}
           {step === 2 && <TestingStep tick={tick} />}
@@ -291,71 +308,118 @@ function InstructorCard({ tick }: { tick: number }) {
 function TemplateStep({ tick }: { tick: number }) {
   const picked = tick >= PICK_AT;
   return (
-    <div className="landing-preview-msg grid grid-cols-3 gap-3 px-1 pt-1.5">
-      {TEMPLATES.map((t, i) => {
-        const selected = picked && i === PICKED_TEMPLATE;
-        return (
-          <div key={t.id} className="min-w-0">
-            <div
-              className={[
-                "relative h-28 rounded-lg border p-1.5 transition-all duration-300",
-                t.tint,
-                selected
-                  ? "border-sky-500 ring-2 ring-sky-200 dark:ring-sky-900"
-                  : "border-slate-200 dark:border-zinc-700",
-              ].join(" ")}
-            >
-              <div className="ml-auto w-fit max-w-[90%] rounded-md border border-sky-200 bg-sky-50 px-1 py-0.5 text-[8px] leading-tight text-slate-700">
-                {t.lines[0]}
+    <div className="landing-preview-msg flex h-full flex-col">
+      <div className="grid grid-cols-3 gap-3 px-1 pt-1.5">
+        {TEMPLATES.map((t, i) => {
+          const selected = picked && i === PICKED_TEMPLATE;
+          return (
+            <div key={t.id} className="min-w-0">
+              <div
+                className={[
+                  "relative h-28 rounded-lg border p-1.5 transition-all duration-300",
+                  t.tint,
+                  selected
+                    ? "border-sky-500 ring-2 ring-sky-200 dark:ring-sky-900"
+                    : "border-slate-200 dark:border-zinc-700",
+                ].join(" ")}
+              >
+                <div className="ml-auto w-fit max-w-[90%] rounded-md border border-sky-200 bg-sky-50 px-1 py-0.5 text-[8px] leading-tight text-slate-700">
+                  {t.lines[0]}
+                </div>
+                <div className="mt-1 w-fit max-w-[90%] rounded-md border border-slate-200 bg-white px-1 py-0.5 text-[8px] leading-tight text-slate-700">
+                  {t.lines[1]}
+                </div>
+                {selected && (
+                  <span className="landing-preview-msg absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white ring-2 ring-white dark:ring-zinc-900">
+                    <CheckIcon className="h-2.5 w-2.5" />
+                  </span>
+                )}
               </div>
-              <div className="mt-1 w-fit max-w-[90%] rounded-md border border-slate-200 bg-white px-1 py-0.5 text-[8px] leading-tight text-slate-700">
-                {t.lines[1]}
+              <div className="mt-1 truncate text-[10px] font-medium text-slate-800 dark:text-zinc-200">
+                {t.name}
               </div>
-              {selected && (
-                <span className="landing-preview-msg absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white ring-2 ring-white dark:ring-zinc-900">
-                  <CheckIcon className="h-2.5 w-2.5" />
-                </span>
-              )}
+              <div className="truncate text-[9px] text-slate-500 dark:text-zinc-400">
+                {t.audience}
+              </div>
             </div>
-            <div className="mt-1 truncate text-[10px] font-medium text-slate-800 dark:text-zinc-200">
-              {t.name}
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+      {picked && (
+        <div className="landing-preview-msg mt-auto flex items-center gap-2 self-start rounded-md bg-slate-900 px-2 py-1 text-[9.5px] text-white dark:bg-zinc-100 dark:text-zinc-900">
+          Added Exam Preparation Bot to your prompt.
+          <span className="font-semibold text-sky-300 dark:text-sky-700">Undo</span>
+        </div>
+      )}
     </div>
   );
 }
 
 function PromptStep({ tick }: { tick: number }) {
-  const chars = Math.max(0, (tick - PROMPT_START - 10) * TYPE_SPEED);
-  const typed = PROMPT_TYPED.slice(0, chars);
-  const typing = chars < PROMPT_TYPED.length;
+  const fillChars = Math.max(0, (tick - FILL_START) * FILL_SPEED);
+  const filling = tick >= FILL_START;
+  const fillDone = fillChars >= FILLED.length;
+  const selecting = tick >= FILL_START - 8 && !filling;
+  const typedChars = Math.max(0, (tick - TYPE_START) * TYPE_SPEED);
+  const typed = PROMPT_TYPED.slice(0, typedChars);
+  const typing = tick >= TYPE_START && typedChars < PROMPT_TYPED.length;
   const showReference = tick >= REFERENCE_AT;
+  const caret = (
+    <span className="landing-preview-caret ml-px inline-block h-3 w-px translate-y-0.5 bg-sky-600" />
+  );
+  const bold = "font-semibold text-slate-900 dark:text-zinc-50";
+
   return (
-    <div className="landing-preview-msg flex h-full flex-col gap-2">
-      <div className="flex-1 rounded-md border border-sky-300 p-2 text-[10.5px] leading-relaxed text-slate-700 ring-2 ring-sky-100 dark:border-sky-700 dark:text-zinc-200 dark:ring-sky-950">
-        <div className="mb-1 font-semibold text-slate-900 dark:text-zinc-50">
-          {PROMPT_HEAD}
+    <div className="landing-preview-msg flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 dark:border-zinc-700">
+      {!filling && (
+        <div className="flex items-center gap-1.5 border-b border-rose-100 bg-rose-50/60 px-2.5 py-1 text-[9.5px] text-rose-700 dark:border-rose-950 dark:bg-rose-950/30 dark:text-rose-300">
+          <span className="h-1 w-1 rounded-full bg-rose-500" />1 spot to fill in for your course.
         </div>
-        <div className="mb-1">
-          You are an <b className="font-semibold text-slate-900 dark:text-zinc-50">exam coach</b> for{" "}
-          <span className="rounded bg-rose-100/80 px-0.5 text-rose-700 shadow-[inset_0_0_0_1px_rgb(253_164_175)] dark:bg-rose-950/40 dark:text-rose-300">
-            [course code and name]
-          </span>
+      )}
+      <div className="min-h-0 flex-1 px-2.5 py-2 text-[10.5px] leading-relaxed text-slate-700 dark:text-zinc-200">
+        <div className={["mb-1", bold].join(" ")}>{PROMPT_HEAD}</div>
+        <div>
+          You are an <span className={bold}>exam preparation coach</span> for{" "}
+          {filling ? (
+            <>
+              {FILLED.slice(0, fillChars)}
+              {!fillDone && caret}
+            </>
+          ) : (
+            <span
+              className={[
+                "rounded px-0.5 text-rose-700 shadow-[inset_0_0_0_1px_rgb(253_164_175)] transition-colors dark:text-rose-300",
+                selecting
+                  ? "bg-sky-200/80 dark:bg-sky-800/60"
+                  : "bg-rose-100/80 dark:bg-rose-950/40",
+              ].join(" ")}
+            >
+              {FILL_IN}
+            </span>
+          )}
           .
         </div>
-        {typed}
-        {typing && (
-          <span className="landing-preview-caret ml-px inline-block h-3 w-px translate-y-0.5 bg-sky-600" />
-        )}
+        <ul className="mt-1 list-disc pl-4">
+          <li>
+            Ask <span className={bold}>one practice question at a time</span>.
+          </li>
+          {tick >= TYPE_START && (
+            <li>
+              {typed}
+              {typing && caret}
+            </li>
+          )}
+        </ul>
       </div>
-      <div className="flex items-center gap-2">
-        <span className="text-[10px] font-medium text-slate-600 dark:text-zinc-300">
-          Reference materials
-        </span>
+      <div className="border-t border-slate-200 bg-slate-50/90 px-2.5 py-1.5 dark:border-zinc-700 dark:bg-zinc-950/60">
+        <div className="flex items-center justify-between text-[9.5px]">
+          <span className="font-semibold text-slate-800 dark:text-zinc-200">
+            Reference materials
+          </span>
+          <span className="text-slate-400">Optional</span>
+        </div>
         {showReference ? (
-          <span className="landing-preview-msg flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+          <div className="landing-preview-msg mt-1 flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[9.5px] text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
             <svg
               viewBox="0 0 20 20"
               className="h-3 w-3 text-slate-400"
@@ -366,11 +430,12 @@ function PromptStep({ tick }: { tick: number }) {
               <path d="M5 2.5h6l4 4v11H5z" strokeLinejoin="round" />
             </svg>
             {REFERENCE_FILE}
-          </span>
+          </div>
         ) : (
-          <span className="rounded-md border border-dashed border-slate-300 px-1.5 py-0.5 text-[10px] text-slate-400 dark:border-zinc-600">
-            Upload or drop files
-          </span>
+          <div className="mt-1 rounded-md border border-dashed border-slate-300 py-0.5 text-center text-[9.5px] dark:border-zinc-600">
+            <span className="font-medium text-sky-700 dark:text-sky-400">Upload files</span>
+            <span className="text-slate-400"> or drop here</span>
+          </div>
         )}
       </div>
     </div>
