@@ -44,9 +44,10 @@ export async function POST(req: NextRequest) {
     const result = await parser.getText();
     const text = (result.text || "").trim();
     return NextResponse.json({ text });
-  } catch {
+  } catch (error) {
+    console.error("[pdf-text] extraction failed", error);
     return NextResponse.json(
-      { error: "Could not read that PDF." },
+      { error: "Could not read that PDF. If it is a scanned document, try a text PDF or paste the text." },
       { status: 422 }
     );
   } finally {

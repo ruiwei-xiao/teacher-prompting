@@ -93,6 +93,12 @@ export async function buildTeacherPromptAttachmentBlock(file: File) {
     file.type === "application/pdf" ||
     file.name.toLowerCase().endsWith(".pdf");
   if (isPdf) {
+    // Vercel rejects request bodies over about 4.5 MB before our route runs.
+    if (file.size > 4 * 1024 * 1024) {
+      throw new Error(
+        "This PDF is over 4 MB. Try a smaller PDF (for example, only the pages you need) or paste the text."
+      );
+    }
     const form = new FormData();
     form.set("file", file);
     const res = await fetch("/api/prompt-attachments/pdf-text", {
@@ -107,7 +113,11 @@ export async function buildTeacherPromptAttachmentBlock(file: File) {
     }
     if (!res.ok) {
       throw new Error(
-        typeof body.error === "string" ? body.error : "Could not extract PDF text."
+        typeof body.error === "string"
+          ? body.error
+          : res.status === 413
+            ? "This PDF is too large to upload. Try a smaller PDF or paste the text."
+            : "Could not read that PDF. Please try again."
       );
     }
     const raw = String(body.text || "").trim();
