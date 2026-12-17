@@ -43,7 +43,7 @@ const TEMPLATES = [
 ];
 const PICKED_TEMPLATE = 1;
 
-const PROMPT_HEAD = "## Teaching template: Exam Preparation";
+const PROMPT_HEAD = "Teaching template: Exam Preparation";
 const PROMPT_TYPED =
   "Quiz one question at a time. Never give the answer first: ask the student to try, then give a hint.";
 const REFERENCE_FILE = "Midterm scope.pdf";
@@ -166,13 +166,35 @@ export default function LandingPreview() {
 
       <div
         aria-hidden="true"
-        className="relative mt-8 flex flex-col gap-6 sm:block sm:h-[38rem]"
+        className="mt-8 flex flex-col gap-5"
       >
-        <div className="sm:absolute sm:top-0 sm:left-0 sm:w-[70%]">
-          <InstructorCard tick={instructorTick} />
+        {/* The instructor stands left of the editor, pointing at it. */}
+        <div className="flex items-end gap-2 sm:gap-4">
+          <Figure
+            src="/landing/teacher.webp"
+            width={480}
+            height={480}
+            className="w-24 sm:w-40"
+            title="Instructor"
+            subtitle="Designs the bot"
+          />
+          <div className="min-w-0 flex-1 sm:max-w-[32rem]">
+            <InstructorCard tick={instructorTick} />
+          </div>
         </div>
-        <div className="sm:absolute sm:right-0 sm:bottom-0 sm:z-10 sm:w-[54%]">
-          <StudentsCard activeIndex={studentIndex} tick={studentTick} />
+        {/* Students gather right of the chat they use. */}
+        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-end sm:gap-4 sm:pl-[12%]">
+          <div className="min-w-0 flex-1">
+            <StudentsCard activeIndex={studentIndex} tick={studentTick} />
+          </div>
+          <Figure
+            src="/landing/students.webp"
+            width={800}
+            height={534}
+            className="w-56 self-end sm:w-64"
+            title="Students"
+            subtitle="Learn with the bot"
+          />
         </div>
       </div>
     </div>
@@ -189,20 +211,6 @@ function InstructorCard({ tick }: { tick: number }) {
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2.5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-600 text-sm font-semibold text-white ring-4 ring-white dark:ring-zinc-900">
-          <PersonIcon />
-        </span>
-        <div>
-          <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-            Instructor
-          </div>
-          <div className="text-xs text-slate-500 dark:text-zinc-400">
-            Designs the bot
-          </div>
-        </div>
-      </div>
-
       <div className={CARD_CLASS}>
         {/* Editor header */}
         <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-zinc-700">
@@ -327,8 +335,15 @@ function PromptStep({ tick }: { tick: number }) {
   return (
     <div className="landing-preview-msg flex h-full flex-col gap-2">
       <div className="flex-1 rounded-md border border-sky-300 p-2 text-[10.5px] leading-relaxed text-slate-700 ring-2 ring-sky-100 dark:border-sky-700 dark:text-zinc-200 dark:ring-sky-950">
-        <div className="font-medium text-slate-500 dark:text-zinc-400">
+        <div className="mb-1 font-semibold text-slate-900 dark:text-zinc-50">
           {PROMPT_HEAD}
+        </div>
+        <div className="mb-1">
+          You are an <b className="font-semibold text-slate-900 dark:text-zinc-50">exam coach</b> for{" "}
+          <span className="rounded bg-rose-100/80 px-0.5 text-rose-700 shadow-[inset_0_0_0_1px_rgb(253_164_175)] dark:bg-rose-950/40 dark:text-rose-300">
+            [course code and name]
+          </span>
+          .
         </div>
         {typed}
         {typing && (
@@ -572,36 +587,6 @@ function StudentsCard({
           </span>
         </div>
       </div>
-
-      <div className="mt-2 flex items-center justify-end gap-2.5">
-        <div className="text-right">
-          <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-            Students
-          </div>
-          <div className="text-xs text-slate-500 dark:text-zinc-400">
-            Learn with the bot
-          </div>
-        </div>
-        <div className="flex -space-x-2">
-          {STUDENTS.map((s, i) => (
-            <span
-              key={s.name}
-              className={[
-                "flex h-10 w-10 items-center justify-center rounded-full text-[11px] font-semibold text-white ring-4 transition-transform duration-300",
-                s.color,
-                i === activeIndex
-                  ? "z-10 -translate-y-1 ring-sky-200 dark:ring-sky-800"
-                  : "ring-white dark:ring-zinc-900",
-              ].join(" ")}
-            >
-              {s.initials}
-            </span>
-          ))}
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-[11px] font-semibold text-slate-600 ring-4 ring-white dark:bg-zinc-700 dark:text-zinc-200 dark:ring-zinc-900">
-            +20
-          </span>
-        </div>
-      </div>
     </div>
   );
 }
@@ -632,11 +617,43 @@ function CheckIcon({ className = "" }: { className?: string }) {
   );
 }
 
-function PersonIcon() {
+function Figure({
+  src,
+  width,
+  height,
+  className,
+  title,
+  subtitle,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  className: string;
+  title: string;
+  subtitle: string;
+}) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" />
-    </svg>
+    <figure className={["shrink-0", className].join(" ")}>
+      {/* White illustration backgrounds blend into the page in light mode;
+          in dark mode they sit on a soft light card. */}
+      <div className="dark:rounded-2xl dark:bg-zinc-100 dark:p-1.5">
+        <img
+          src={src}
+          width={width}
+          height={height}
+          alt=""
+          draggable={false}
+          className="h-auto w-full mix-blend-multiply select-none"
+        />
+      </div>
+      <figcaption className="mt-1 text-center">
+        <div className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+          {title}
+        </div>
+        <div className="text-xs text-slate-500 dark:text-zinc-400">
+          {subtitle}
+        </div>
+      </figcaption>
+    </figure>
   );
 }
