@@ -59,6 +59,9 @@ import { shouldPersistOffToOnTransition } from "@/lib/assisted-authoring/off-to-
 import { clearAssistedAuthoringSnapshot } from "@/lib/assisted-authoring/snapshot";
 import { activityHrefForApp } from "@/lib/chat-session-ui/nav";
 
+/** The step-by-step editor guide (spotlight tour) is turned off for now. */
+const EDITOR_GUIDE_ENABLED = false;
+
 function PanelResizeHandle({
   label,
   active,
@@ -506,7 +509,10 @@ export default function EditorPage({
   useLayoutEffect(() => {
     if (typeof window === "undefined") return;
     if (!modeHydrated) return;
-    if (window.localStorage.getItem(editorSpotlightTourStorageKey(appId)) === "done") {
+    if (
+      !EDITOR_GUIDE_ENABLED ||
+      window.localStorage.getItem(editorSpotlightTourStorageKey(appId)) === "done"
+    ) {
       setEditorSpotlightStep(null);
       return;
     }
@@ -677,7 +683,7 @@ export default function EditorPage({
       }
       publishBusy={publishBusy}
       publishButtonRef={publishChrome.actionLabel ? publishSpotlightRef : undefined}
-      onReplayEditorGuide={replayEditorGuide}
+      onReplayEditorGuide={EDITOR_GUIDE_ENABLED ? replayEditorGuide : undefined}
       onOpenHistory={() => setHistoryOpen(true)}
     >
       {editorDraft.error ? (
