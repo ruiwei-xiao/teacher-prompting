@@ -29,7 +29,6 @@
         "lucide-react": "^1.31.0",
         "next": "^16.1.6",
         "next-auth": "^5.0.0-beta.30",
-        "pdf-parse": "^2.4.5",
         "react": "19.1.0",
         "react-dom": "19.1.0",
         "react-markdown": "^10.1.0",
@@ -38,6 +37,7 @@
         "remark-gfm": "^4.0.1",
         "remark-math": "^6.0.0",
         "resend": "^6.20.0",
+        "unpdf": "^3.1.0",
         "yjs": "^13.6.32"
     },
     "devDependencies": {

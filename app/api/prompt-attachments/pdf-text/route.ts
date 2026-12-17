@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { extractText, getDocumentProxy } from "unpdf";
 import { auth } from "@/auth";
-import { PDFParse } from "pdf-parse";
 
 export const runtime = "nodejs";
 
@@ -37,20 +37,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const parser = new PDFParse({ data: buffer });
-
   try {
-    const result = await parser.getText();
-    const text = (result.text || "").trim();
-    return NextResponse.json({ text });
+    // unpdf ships a pdf.js build for serverless runtimes: no canvas or
+    // DOM polyfills needed, unlike pdf-parse on Vercel.
+    const pdf = await getDocumentProxy(new Uint8Array(await file.arrayBuffer()));
+    const { text } = await extractText(pdf, { mergePages: true });
+    return NextResponse.json({ text: String(text || "").trim() });
   } catch (error) {
     console.error("[pdf-text] extraction failed", error);
     return NextResponse.json(
       { error: "Could not read that PDF. If it is a scanned document, try a text PDF or paste the text." },
       { status: 422 }
     );
-  } finally {
-    await parser.destroy();
   }
 }
