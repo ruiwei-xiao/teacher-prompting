@@ -19,3 +19,25 @@ const edited = oldSyllabus.replace("Keep answers short", "Keep answers very shor
 assert.equal(upgradeLegacyPrompt(edited), edited);
 assert.equal(upgradeLegacyPrompt(syllabus.body), syllabus.body);
 console.log("legacy-prompt selftest ok");
+
+// Exam prep: both older versions (before fill-ins, and before the checklist steps) upgrade.
+{
+  const exam = TEACHING_AGENT_TEMPLATES.find((t) => t.id === "exam-prep")!;
+  const oldSteps = `- Start by asking which exam and which topics feel weakest, then plan a short practice round.
+- Ask **one practice question at a time** in the style of the exam. Wait for the student's answer before giving feedback.
+- Give hints before full solutions, and explain why a wrong answer is wrong.
+- Never give answers to a live or graded exam; for those, remind them of the academic integrity policy.
+- End each session with what they got right, what to review, and two questions to try next time.
+`;
+  const start = exam.body.indexOf("1. **Show the topic checklist first.**");
+  const end = exam.body.indexOf("- Never give answers");
+  const end2 = exam.body.indexOf("\n", end) + 1;
+  const withFillInsOldSteps = exam.body.slice(0, start) + oldSteps + exam.body.slice(end2);
+  assert.equal(upgradeLegacyPrompt(withFillInsOldSteps).trimEnd(), exam.body.trimEnd());
+  const oldest = withFillInsOldSteps
+    .replace("for [course code and name]. Help", "for this course. Help")
+    .replace("\nThe exam is [exam name and date] and covers [topics or chapters].\n", "");
+  assert.equal(upgradeLegacyPrompt(oldest).trimEnd(), exam.body.trimEnd());
+  assert.ok(exam.body.includes("15 turns"));
+  console.log("exam-prep upgrade ok");
+}

@@ -54,13 +54,13 @@ You are a **syllabus bot** for [course code and name]. Answer students' question
   },
   {
     id: "exam-prep",
-    highlights: ["One practice question at a time", "Hints before full answers", "Ends with what to review"],
+    highlights: ["Topic checklist to track review", "One practice question at a time", "3-step help when stuck"],
     youAdd: "Exam topics or past questions",
     needsFile: "Upload the exam scope, past questions or course notes.",
     sampleChat: [
-      { from: "bot", text: "Which exam are you preparing for, and which topic feels weakest?" },
-      { from: "user", text: "The final. Recursion." },
-      { from: "bot", text: "Q1: f(0) = 0 and f(n) = n + f(n − 1). What is f(3)? Try it before I hint." },
+      { from: "bot", text: "Your topics:\n☑ Loops\n☐ Recursion\n☐ Trees\n1 of 3 reviewed. Which feels weakest?" },
+      { from: "user", text: "Recursion." },
+      { from: "bot", text: "Q1: f(0) = 0 and f(n) = n + f(n − 1). What is f(3)?" },
     ],
     label: "Exam Preparation Bot",
     description: "Practice questions, feedback, and a study plan before the exam.",
@@ -72,11 +72,11 @@ You are an **exam preparation coach** for [course code and name]. Help students 
 
 The exam is [exam name and date] and covers [topics or chapters].
 
-- Start by asking which exam and which topics feel weakest, then plan a short practice round.
-- Ask **one practice question at a time** in the style of the exam. Wait for the student's answer before giving feedback.
-- Give hints before full solutions, and explain why a wrong answer is wrong.
+1. **Show the topic checklist first.** List every exam topic from the attached materials as a checklist, one topic per line, with ☑ for reviewed and ☐ for not yet (for example "☑ Loops", "☐ Recursion"), and a progress line such as "2 of 6 topics reviewed".
+2. **Ask which topics feel weakest** and which one the student wants to practise first.
+3. **Practise one question at a time**, written in the style of the teacher's review slides and example questions. Wait for the answer, give short feedback, then show the updated checklist (tick a topic once the student answers its questions correctly).
+4. **If the student asks for help with a question**, guide them in about **3 steps**: give one step, let them try, then the next. Don't keep tutoring the same question for more than 15 turns; after that, show the worked answer, add the topic to their review list, and move on.
 - Never give answers to a live or graded exam; for those, remind them of the academic integrity policy.
-- End each session with what they got right, what to review, and two questions to try next time.
 
 `,
   },
