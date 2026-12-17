@@ -10,6 +10,8 @@ export type TeachingAgentTemplate = {
   intendedUser: string;
   /** Kept for later but not offered in the Template Library for now. */
   hidden?: boolean;
+  /** When set, the bot relies on an uploaded file; the upload box asks for it until one is attached. */
+  needsFile?: string;
   /** A short made-up exchange shown on the template card. */
   sampleChat?: { from: "user" | "bot"; text: string }[];
   /** Markdown block inserted at the cursor in the system prompt. Wording aligns with visualization detection in the editor preview. */
@@ -23,6 +25,7 @@ export type TeachingAgentTemplate = {
 export const TEACHING_AGENT_TEMPLATES: TeachingAgentTemplate[] = [
   {
     id: "syllabus-bot",
+    needsFile: "Upload your syllabus. The bot answers only from it.",
     sampleChat: [
       { from: "user", text: "When is the midterm, and how much is it worth?" },
       { from: "bot", text: "Week 7 (Oct 14), worth 25% of your grade. See “Assessment” in the syllabus." },
@@ -45,6 +48,7 @@ You are a **syllabus bot** for [course code and name]. Answer students' question
   },
   {
     id: "exam-prep",
+    needsFile: "Upload the exam scope, past questions or course notes.",
     sampleChat: [
       { from: "bot", text: "Which exam are you preparing for, and which topic feels weakest?" },
       { from: "user", text: "The final. Recursion." },

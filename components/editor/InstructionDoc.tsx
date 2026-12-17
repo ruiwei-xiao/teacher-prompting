@@ -16,6 +16,7 @@ import type { PromptBuilderState } from '@/lib/app-store/types';
 import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
 import RichPromptEditor from './RichPromptEditor';
 import { listFillIns } from '@/lib/prompt-builder/fill-ins';
+import { upgradeLegacyPrompt } from '@/lib/prompt-builder/legacy-prompt';
 import {
   readLegacyBuilderState,
   readStoredPrompt,
@@ -519,6 +520,8 @@ export default function InstructionDoc({
   // The formatted editor is used in the step layout. A live shared session
   // keeps the plain textarea, which the live sync is built on.
   const richPrompt = tabsEnabled && !sharing.live;
+  const missingFile =
+    tabsEnabled && !references.length ? selectedTemplate?.needsFile ?? '' : '';
   const fillIns = useMemo(
     () => (richPrompt ? listFillIns(splitReferences(value).instructions) : []),
     [richPrompt, value]
@@ -588,7 +591,8 @@ export default function InstructionDoc({
 
   const applyPrompt = useCallback(
     (nextPrompt: string) => {
-      const normalized = normalizeText(nextPrompt);
+      // Prompts saved before templates had fill-ins get them now.
+      const normalized = normalizeText(readOnly ? nextPrompt : upgradeLegacyPrompt(nextPrompt));
       valueRef.current = normalized;
       setValue(normalized);
       if (!readOnly) {
@@ -1072,15 +1076,10 @@ export default function InstructionDoc({
               >
                 {richPrompt ? (
                   <>
-                    {fillIns.length > 0 && (
+                    {(fillIns.length > 0 || missingFile) && (
                       <div className="anim-fade flex shrink-0 items-center gap-2 border-b border-rose-100 bg-rose-50/60 px-4 py-2 text-xs text-rose-700 dark:border-rose-950 dark:bg-rose-950/30 dark:text-rose-300">
                         <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-hidden />
-                        <span>
-                          {fillIns.length === 1
-                            ? '1 spot to fill in for your course.'
-                            : `${fillIns.length} spots to fill in for your course.`}{' '}
-                          Click a highlighted part and type over it.
-                        </span>
+                        <span>{todoSummary(fillIns.length, Boolean(missingFile))}</span>
                       </div>
                     )}
                     <RichPromptEditor
@@ -1106,6 +1105,7 @@ export default function InstructionDoc({
                   {tabsEnabled && (
                     <ReferencePanel
                       references={references}
+                      requiredHint={missingFile}
                       attaching={attaching}
                       readOnly={readOnly}
                       uploadRef={spotlightAttachmentRef}
@@ -1384,8 +1384,19 @@ function LivePresence({
   );
 }
 
+function todoSummary(fillIns: number, needsFile: boolean): string {
+  const parts: string[] = [];
+  if (fillIns) parts.push(fillIns === 1 ? '1 spot to fill in' : `${fillIns} spots to fill in`);
+  if (needsFile) parts.push('1 file to upload');
+  const howTo = fillIns
+    ? ' Click a highlighted part and type over it.'
+    : '';
+  return `${parts.join(' and ')} for your course.${howTo}`;
+}
+
 function ReferencePanel({
   references,
+  requiredHint,
   attaching,
   readOnly,
   uploadRef,
@@ -1394,6 +1405,8 @@ function ReferencePanel({
   onRemove,
 }: {
   references: { name: string; chars: number }[];
+  /** Set when the chosen template needs a file and none is attached yet. */
+  requiredHint?: string;
   attaching: boolean;
   readOnly?: boolean;
   uploadRef?: RefObject<HTMLButtonElement | null>;
@@ -1406,12 +1419,21 @@ function ReferencePanel({
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs font-semibold text-slate-900 dark:text-zinc-50">Reference materials</span>
         <span className="text-[11px] text-slate-400 dark:text-zinc-500">
-          {references.length ? `${references.length} file${references.length === 1 ? '' : 's'}` : 'Optional'}
+          {references.length
+            ? `${references.length} file${references.length === 1 ? '' : 's'}`
+            : requiredHint
+              ? <span className="font-medium text-rose-600 dark:text-rose-400">Needed</span>
+              : 'Optional'}
         </span>
       </div>
-      <p className="mt-0.5 text-[11px] leading-snug text-slate-500 dark:text-zinc-400">
-        The bot reads these along with your prompt. For example: your syllabus, the exam scope, practice
-        questions.
+      <p
+        className={[
+          'mt-0.5 text-[11px] leading-snug',
+          requiredHint ? 'text-rose-700 dark:text-rose-300' : 'text-slate-500 dark:text-zinc-400',
+        ].join(' ')}
+      >
+        {requiredHint ||
+          'The bot reads these along with your prompt. For example: your syllabus, the exam scope, practice questions.'}
       </p>
       {references.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -1447,7 +1469,12 @@ function ReferencePanel({
           type="button"
           onClick={onUpload}
           disabled={attaching}
-          className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-600 transition hover:border-slate-400 hover:bg-slate-50 disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          className={[
+            'mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-xs transition disabled:opacity-60',
+            requiredHint
+              ? 'border-rose-300 bg-rose-50/70 text-rose-700 hover:border-rose-400 hover:bg-rose-50 dark:border-rose-800 dark:bg-rose-950/30 dark:text-rose-300'
+              : 'border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800',
+          ].join(' ')}
           {...dropRelayProps}
         >
           <span className="font-medium text-sky-700 dark:text-sky-400">
