@@ -1,5 +1,6 @@
 import { SupportedProvider } from "@/lib/app-store/types";
 import { variabilityToTemperature } from "@/lib/app-store/model-selection";
+import { assertUnderUsageCap, meterCall } from "@/lib/usage/meter";
 
 export type ChatMsg = {
   role: "user" | "assistant" | "system";
@@ -88,6 +89,7 @@ async function generateOpenAIIllustrationImage(apiKey: string, prompt: string): 
 
 export async function sendChat(args: SendChatArgs): Promise<string> {
   const { provider } = args;
+  await assertUnderUsageCap();
 
   if (provider === "openai") {
     return sendOpenAI(args);
@@ -144,6 +146,12 @@ async function sendOpenAITextOnly({
 
   const body = await readUpstream(r);
   if (!r.ok) throw new Error(`OpenAI error (${r.status}): ${JSON.stringify(body).slice(0, 500)}`);
+  await meterCall({
+    provider: "openai",
+    model,
+    inputTokens: body?.usage?.prompt_tokens,
+    outputTokens: body?.usage?.completion_tokens,
+  });
 
   return body?.choices?.[0]?.message?.content ?? "";
 }
@@ -178,6 +186,12 @@ async function sendOpenAIWithImageToolLoop(args: SendChatArgs): Promise<string> 
     if (!r.ok) {
       throw new Error(`OpenAI error (${r.status}): ${JSON.stringify(body).slice(0, 500)}`);
     }
+    await meterCall({
+      provider: "openai",
+      model,
+      inputTokens: body?.usage?.prompt_tokens,
+      outputTokens: body?.usage?.completion_tokens,
+    });
 
     const choice = body?.choices?.[0];
     const msg = choice?.message;
@@ -207,6 +221,7 @@ async function sendOpenAIWithImageToolLoop(args: SendChatArgs): Promise<string> 
           } else {
             try {
               const imageUrl = await generateOpenAIIllustrationImage(apiKey, imagePrompt);
+              await meterCall({ provider: "openai", model, images: 1 });
               toolContent = `Success. Show the learner this markdown on its own line: ![illustration](${imageUrl})`;
             } catch (err: unknown) {
               const em = err instanceof Error ? err.message : String(err);
@@ -275,6 +290,12 @@ async function sendClaude({
 
   const body = await readUpstream(r);
   if (!r.ok) throw new Error(`Anthropic error (${r.status}): ${body}`);
+  await meterCall({
+    provider: "anthropic",
+    model,
+    inputTokens: body?.usage?.input_tokens,
+    outputTokens: body?.usage?.output_tokens,
+  });
 
   return body?.content?.map((c: { text?: string }) => c?.text || "").join("") ?? "";
 }
@@ -320,6 +341,14 @@ async function sendGemini({
 
   const body = await readUpstream(r);
   if (!r.ok) throw new Error(`Gemini error (${r.status}): ${body}`);
+  await meterCall({
+    provider: "google",
+    model,
+    inputTokens: body?.usageMetadata?.promptTokenCount,
+    outputTokens:
+      (body?.usageMetadata?.candidatesTokenCount ?? 0) +
+      (body?.usageMetadata?.thoughtsTokenCount ?? 0),
+  });
 
   return (
     body?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p?.text || "").join("") ?? ""

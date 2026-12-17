@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { signOut } from "next-auth/react";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import UsageWidget from "@/components/usage/UsageWidget";
 
 type SessionUser = {
   name?: string | null;
@@ -59,6 +60,7 @@ export default function TopNav({
 
         {user ? (
           <div className="flex shrink-0 items-center gap-3">
+            <UsageWidget />
             <span className="hidden text-sm text-slate-600 sm:inline dark:text-zinc-300">
               {user.name || user.email}
             </span>

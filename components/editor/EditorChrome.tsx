@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import Link from "next/link";
 import Icon from "@/components/common/Icon";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import UsageWidget from "@/components/usage/UsageWidget";
 
 export default function EditorChrome({
   appName,
@@ -81,6 +82,7 @@ export default function EditorChrome({
                 {variabilityLabel || "70% variability"}
               </span>
             </div>
+            <UsageWidget />
             <ThemeToggle />
             {onOpenHistory ? (
               <button

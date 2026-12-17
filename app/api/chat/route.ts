@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { setUsageContext } from "@/lib/usage/context";
 import { auth } from "@/auth";
 import { getAppById } from "@/lib/app-store/store";
 import { getAppForEditor } from "@/lib/app-sharing/access";
@@ -361,6 +362,13 @@ export async function POST(req: NextRequest) {
 
     const turn = await resolveTurn(app);
     if (turn instanceof NextResponse) return turn;
+    if (app.ownerId) {
+      setUsageContext({
+        ownerId: app.ownerId,
+        appId: app.id,
+        source: isPublishedRequest ? "student-chat" : "editor-chat",
+      });
+    }
 
     const rawMessages = messages ?? [];
     const hasImageAttachment = rawMessages.some(

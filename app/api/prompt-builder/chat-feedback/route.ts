@@ -1,4 +1,5 @@
 import { resolveModelApiKey } from "@/lib/ai/model-api-key";
+import { setUsageContext } from "@/lib/usage/context";
 import { NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/auth";
@@ -758,6 +759,7 @@ export async function POST(req: NextRequest) {
     if (!app) {
       return NextResponse.json({ error: "App not found." }, { status: 404 });
     }
+    if (app.ownerId) setUsageContext({ ownerId: app.ownerId, appId: app.id, source: "prompt-update" });
 
     const apiKey = resolveModelApiKey(app.provider, app.apiKey);
     if (!apiKey || !app.provider || !app.model) {
