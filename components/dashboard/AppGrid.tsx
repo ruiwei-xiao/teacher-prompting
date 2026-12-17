@@ -272,9 +272,10 @@ export default function AppGrid({
 
       {apps.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2">
-          {apps.map((app) => (
+          {apps.map((app, index) => (
             <AppCard
               key={app.id}
+              index={index}
               badge={app.publishedAt ? "Published" : "Bot"}
               title={app.name}
               desc={

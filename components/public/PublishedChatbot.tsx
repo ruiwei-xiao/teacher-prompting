@@ -428,7 +428,7 @@ export default function PublishedChatbot({
             <div
               key={index}
               className={[
-                "flex flex-col",
+                "anim-rise flex flex-col",
                 message.role === "user" ? "items-end" : "items-start",
               ].join(" ")}
             >
@@ -485,8 +485,15 @@ export default function PublishedChatbot({
           )}
 
           {busy && (
-            <div className="w-fit rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-500">
-              Thinking...
+            <div className="anim-rise flex items-end gap-2" role="status" aria-label="Bot is typing">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600">
+                AI
+              </div>
+              <div className="flex h-10 items-center gap-1 rounded-xl border border-slate-200 bg-white px-4 text-slate-400">
+                <span className="typing-dot" />
+                <span className="typing-dot" />
+                <span className="typing-dot" />
+              </div>
             </div>
           )}
         </div>
@@ -519,7 +526,7 @@ export default function PublishedChatbot({
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" strokeLinecap="round" /></svg>
             </button>
             <input
-              className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-4 text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400 focus:shadow-[0_0_0_3px_rgba(2,132,199,0.12)]"
               placeholder={
                 listening ? "Listening..." : "Message, voice, file, or image"
               }
@@ -532,7 +539,7 @@ export default function PublishedChatbot({
               type="button"
               onClick={() => void send()}
               disabled={composerLocked}
-              className="pressable h-11 shrink-0 rounded-lg bg-sky-600 px-5 font-medium text-white hover-ok:bg-sky-700 disabled:opacity-50"
+              className="pressable h-11 shrink-0 rounded-lg bg-sky-600 px-5 font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover-ok:bg-sky-700 disabled:opacity-50"
             >
               Send
             </button>

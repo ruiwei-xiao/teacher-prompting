@@ -86,8 +86,8 @@ async function main() {
         assert(source.includes("type-display"), "type-display heading");
         assert(/My sessions/.test(source), "My sessions heading copy");
         assert(
-          source.includes("bg-gradient-to-br"),
-          "gradient background like starred"
+          source.includes("bg-slate-50"),
+          "flat page background like starred"
         );
         assert(
           !source.includes('"use client"'),

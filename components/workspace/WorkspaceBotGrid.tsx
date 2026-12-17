@@ -476,7 +476,7 @@ export default function WorkspaceBotGrid({
 
       {gridBots.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2">
-          {gridBots.map((bot) => {
+          {gridBots.map((bot, index) => {
             const canUnplace = canUnplaceFromWorkspace({
               role,
               permissions,
@@ -486,7 +486,8 @@ export default function WorkspaceBotGrid({
             return (
               <div
                 key={bot.id}
-                className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 dark:border-zinc-500/80 dark:bg-zinc-800"
+                style={{ "--i": index } as React.CSSProperties}
+                className="anim-stagger lift flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-slate-300 dark:border-zinc-500/80 dark:bg-zinc-800"
               >
                 <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-zinc-400">
                   <div className="flex min-w-0 items-center gap-2">

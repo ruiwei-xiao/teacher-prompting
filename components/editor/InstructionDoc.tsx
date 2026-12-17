@@ -9,7 +9,7 @@ import {
   type DragEvent,
   type ReactNode,
 } from 'react';
-import type { RefObject } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import { useParams } from 'next/navigation';
 import type { PromptBuilderState } from '@/lib/app-store/types';
 import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
@@ -878,7 +878,14 @@ export default function InstructionDoc({
                 return (
                   <li key={tab.id} className="flex items-center gap-1">
                     {index > 0 && (
-                      <span aria-hidden className="h-px w-5 bg-slate-300 dark:bg-zinc-700" />
+                      <span aria-hidden className="relative h-px w-5 overflow-hidden bg-slate-200 dark:bg-zinc-800">
+                        <span
+                          className={[
+                            'absolute inset-0 origin-left bg-slate-400 transition-transform duration-300 ease-[var(--ease-out)] dark:bg-zinc-500',
+                            INSTRUCTION_DOC_TABS.findIndex((t) => t.id === activeTab) >= index ? 'scale-x-100' : 'scale-x-0',
+                          ].join(' ')}
+                        />
+                      </span>
                     )}
                     <button
                       ref={tab.id === 'templates' ? spotlightAgentRef : undefined}
@@ -896,7 +903,7 @@ export default function InstructionDoc({
                     >
                       <span
                         className={[
-                          'flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold',
+                          'tabular flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold transition-colors duration-200',
                           selected
                             ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                             : done
@@ -904,7 +911,13 @@ export default function InstructionDoc({
                               : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300',
                         ].join(' ')}
                       >
-                        {done ? '✓' : index + 1}
+                        {done ? (
+                          <svg viewBox="0 0 12 12" className="anim-dot h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                            <path d="M2.5 6.5l2.2 2.2L9.5 3.8" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        ) : (
+                          index + 1
+                        )}
                       </span>
                       {tab.label}
                     </button>
@@ -961,7 +974,9 @@ export default function InstructionDoc({
       )}
       {tabsEnabled && (
         <p className="shrink-0 border-b border-slate-200 px-4 py-2 text-[11px] leading-snug text-slate-500 dark:border-zinc-800 dark:text-zinc-400">
-          {INSTRUCTION_DOC_TABS.find((tab) => tab.id === activeTab)?.hint}
+          <span key={activeTab} className="anim-fade block">
+            {INSTRUCTION_DOC_TABS.find((tab) => tab.id === activeTab)?.hint}
+          </span>
         </p>
       )}
 
@@ -969,6 +984,7 @@ export default function InstructionDoc({
         className={[
           'min-h-0 flex-1 flex-col overflow-hidden',
           tabsEnabled && activeTab !== 'prompt' ? 'hidden' : 'flex',
+          tabsEnabled ? 'anim-fade' : '',
         ].join(' ')}
       >
         <div
@@ -1127,9 +1143,9 @@ export default function InstructionDoc({
       </div>
 
       {tabsEnabled && activeTab === 'templates' && (
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className="anim-fade min-h-0 flex-1 overflow-y-auto p-4">
           {templateUndo ? (
-            <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+            <div key={templateUndo.message} className="anim-drop mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
               <span>{templateUndo.message}</span>
               <button
                 type="button"
@@ -1143,7 +1159,7 @@ export default function InstructionDoc({
               </button>
             </div>
           ) : selectedTemplate ? (
-            <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+            <div className="anim-drop mb-3 flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
               <span>
                 Using <span className="font-medium text-slate-900 dark:text-zinc-100">{selectedTemplate.label}</span>.
                 Pick another to switch, or start from blank.
@@ -1155,13 +1171,14 @@ export default function InstructionDoc({
               chosen={!selectedTemplateId}
               onChoose={() => chooseTemplate(null)}
             />
-            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t) => {
+            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t, cardIndex) => {
               const chosen = t.id === selectedTemplateId;
               return (
                 <div
                   key={t.id}
+                  style={{ '--i': cardIndex + 1 } as CSSProperties}
                   className={[
-                    'group relative flex flex-col overflow-hidden rounded-xl border bg-white transition dark:bg-zinc-900',
+                    'anim-stagger lift group relative flex flex-col overflow-hidden rounded-xl border bg-white dark:bg-zinc-900',
                     chosen
                       ? 'border-sky-600 ring-1 ring-sky-600 dark:border-sky-500 dark:ring-sky-500'
                       : 'border-slate-200 hover:border-slate-400 dark:border-zinc-700 dark:hover:border-zinc-500',
@@ -1183,13 +1200,13 @@ export default function InstructionDoc({
                         <span
                           aria-hidden
                           className={[
-                            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-200',
                             chosen
                               ? 'border-sky-600 bg-sky-600'
                               : 'border-slate-300 bg-white dark:border-zinc-600 dark:bg-zinc-900',
                           ].join(' ')}
                         >
-                          {chosen && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                          {chosen && <span className="anim-dot h-1.5 w-1.5 rounded-full bg-white" />}
                         </span>
                       </span>
                       <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
@@ -1201,7 +1218,7 @@ export default function InstructionDoc({
                   <button
                     type="button"
                     onClick={() => setPreviewTemplate(t)}
-                    className="absolute right-2 top-2 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-slate-700 opacity-0 shadow-sm transition hover:bg-slate-50 focus:opacity-100 group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                    className="absolute right-2 top-2 translate-y-0.5 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-slate-700 opacity-0 shadow-sm backdrop-blur transition duration-200 hover:bg-slate-50 focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-200"
                   >
                     Preview
                   </button>
@@ -1215,7 +1232,7 @@ export default function InstructionDoc({
       {tabsEnabled && (
         <div
           className={[
-            'min-h-0 flex-1 overflow-y-auto',
+            'anim-fade min-h-0 flex-1 overflow-y-auto',
             activeTab === 'testing' ? 'block' : 'hidden',
           ].join(' ')}
         >
@@ -1393,7 +1410,7 @@ function ReferencePanel({
           {references.map((ref, index) => (
             <li
               key={`${ref.name}-${index}`}
-              className="flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-white py-1 pl-2 pr-1 text-xs text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+              className="anim-pop flex max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-white py-1 pl-2 pr-1 text-xs text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
             >
               <IconAttachmentFile />
               <span className="truncate" title={ref.name}>
@@ -1426,7 +1443,14 @@ function ReferencePanel({
           {...dropRelayProps}
         >
           <span className="font-medium text-sky-700 dark:text-sky-400">
-            {attaching ? 'Reading file…' : 'Upload files'}
+            {attaching ? (
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-sky-600 border-t-transparent" aria-hidden />
+                Reading file…
+              </span>
+            ) : (
+              'Upload files'
+            )}
           </span>
           <span className="text-slate-400 dark:text-zinc-500">or drop here · PDF, text, images</span>
         </button>
@@ -1442,8 +1466,9 @@ function BlankTemplateCard({ chosen, onChoose }: { chosen: boolean; onChoose: ()
       role="radio"
       aria-checked={chosen}
       onClick={onChoose}
+      style={{ '--i': 0 } as CSSProperties}
       className={[
-        'flex flex-col overflow-hidden rounded-xl border bg-white text-left transition dark:bg-zinc-900',
+        'anim-stagger lift flex flex-col overflow-hidden rounded-xl border bg-white text-left dark:bg-zinc-900',
         chosen
           ? 'border-sky-600 ring-1 ring-sky-600 dark:border-sky-500 dark:ring-sky-500'
           : 'border-slate-200 hover:border-slate-400 dark:border-zinc-700 dark:hover:border-zinc-500',
@@ -1463,13 +1488,13 @@ function BlankTemplateCard({ chosen, onChoose }: { chosen: boolean; onChoose: ()
           <span
             aria-hidden
             className={[
-              'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+              'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-200',
               chosen
                 ? 'border-sky-600 bg-sky-600'
                 : 'border-slate-300 bg-white dark:border-zinc-600 dark:bg-zinc-900',
             ].join(' ')}
           >
-            {chosen && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+            {chosen && <span className="anim-dot h-1.5 w-1.5 rounded-full bg-white" />}
           </span>
         </span>
         <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
@@ -1519,7 +1544,7 @@ function StepNav({
         <button
           type="button"
           onClick={() => onTabChange?.(previous.id)}
-          className="rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+          className="pressable rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         >
           ← Back
         </button>
@@ -1527,13 +1552,13 @@ function StepNav({
         <span />
       )}
       <span className="text-xs text-slate-400 dark:text-zinc-500">
-        Step {index + 1} of {INSTRUCTION_DOC_TABS.length}
+        <span className="tabular">Step {index + 1} of {INSTRUCTION_DOC_TABS.length}</span>
       </span>
       {next ? (
         <button
           type="button"
           onClick={() => onTabChange?.(next.id)}
-          className="rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-700"
+          className="pressable rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-sky-700"
         >
           Next: {next.label} →
         </button>
@@ -1559,7 +1584,7 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
             className={[
               'max-w-[85%] rounded-lg px-2.5 py-1.5 text-[11px] leading-snug',
               turn.from === 'user'
-                ? 'self-end rounded-br-sm bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
+                ? 'self-end rounded-br-sm border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100'
                 : 'self-start rounded-bl-sm border border-slate-200 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
             ].join(' ')}
           >
@@ -1592,7 +1617,7 @@ function TemplatePreviewDialog({
   }, [onClose]);
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/40 p-4 dark:bg-black/55"
+      className="anim-fade fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-[2px] dark:bg-black/55"
       role="presentation"
       onClick={onClose}
     >
@@ -1601,7 +1626,7 @@ function TemplatePreviewDialog({
         aria-modal="true"
         aria-label={`Preview ${template.label}`}
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-zinc-700 dark:bg-zinc-900"
+        className="anim-pop flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_64px_-24px_rgba(15,23,42,0.35)] dark:border-zinc-700 dark:bg-zinc-900"
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
           <div>
@@ -1633,7 +1658,7 @@ function TemplatePreviewDialog({
                     className={[
                       'max-w-[85%] rounded-lg px-3 py-2 text-sm leading-6',
                       turn.from === 'user'
-                        ? 'self-end bg-slate-800 text-white dark:bg-zinc-200 dark:text-zinc-900'
+                        ? 'self-end border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100'
                         : 'self-start border border-slate-200 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
                     ].join(' ')}
                   >

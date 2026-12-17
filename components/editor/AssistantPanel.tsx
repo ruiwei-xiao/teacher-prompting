@@ -6419,7 +6419,7 @@ export default function AssistantPanel({
                 <div
                   key={message.id}
                   className={[
-                    "space-y-2",
+                    "anim-rise space-y-2",
                     message.role === "assistant" ? "mr-8" : "ml-8",
                   ].join(" ")}
                 >
@@ -6554,8 +6554,15 @@ export default function AssistantPanel({
             )}
 
             {busy && (
-              <div className="w-fit rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-700 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                Thinking...
+              <div className="anim-rise mr-8 flex items-center gap-2" role="status" aria-label="Bot is typing">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-200 text-[10px] font-semibold text-slate-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  AI
+                </div>
+                <div className="flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 text-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-500">
+                  <span className="typing-dot" />
+                  <span className="typing-dot" />
+                  <span className="typing-dot" />
+                </div>
               </div>
             )}
           </div>
@@ -6649,7 +6656,7 @@ export default function AssistantPanel({
                   <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" strokeLinecap="round" /></svg>
                 </button>
                 <input
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400 focus:shadow-[0_0_0_3px_rgba(2,132,199,0.12)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   placeholder={
                     listening ? "Listening…" : "Message, voice, file, or image"
                   }
@@ -6659,7 +6666,7 @@ export default function AssistantPanel({
                   disabled={busy || applyBusy}
                 />
                 <button
-                  className="h-10 shrink-0 rounded-lg bg-sky-600 px-4 text-sm font-medium text-white transition hover:bg-sky-700 disabled:opacity-50"
+                  className="pressable h-10 shrink-0 rounded-lg bg-sky-600 px-4 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition hover:bg-sky-700 disabled:opacity-50"
                   onClick={() => void send()}
                   disabled={busy || applyBusy}
                   type="button"

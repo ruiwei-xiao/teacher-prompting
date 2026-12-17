@@ -13,7 +13,7 @@ export default async function CommunityPage({
 
   if (!session?.user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-sky-50 px-4 py-10 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 dark:bg-zinc-950">
         <SignInPanel
           callbackUrl={callbackUrl || "/community"}
           googleEnabled={Boolean(

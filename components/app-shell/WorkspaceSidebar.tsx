@@ -45,9 +45,9 @@ function navItemClass(active: boolean, compact: boolean): string {
     ? "pressable mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-150"
     : "pressable flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-150";
   if (active) {
-    return `${base} bg-sky-100 font-semibold text-sky-900 dark:bg-sky-950/60 dark:text-sky-100`;
+    return `${base} bg-white font-medium text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.06)] ring-1 ring-slate-200 dark:bg-zinc-800 dark:text-zinc-50 dark:ring-zinc-700`;
   }
-  return `${base} text-slate-700 hover-ok:bg-slate-100 dark:text-zinc-300 dark:hover-ok:bg-zinc-800`;
+  return `${base} text-slate-600 hover-ok:bg-slate-100 hover-ok:text-slate-900 dark:text-zinc-400 dark:hover-ok:text-zinc-100 dark:hover-ok:bg-zinc-800`;
 }
 
 function workspaceLabelClass(compact: boolean): string {

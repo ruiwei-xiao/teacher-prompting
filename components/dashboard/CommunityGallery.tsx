@@ -114,11 +114,12 @@ export default function CommunityGallery({
 
       {visibleCards.length ? (
         <div className="grid gap-5 md:grid-cols-2">
-          {visibleCards.map((app) => (
+          {visibleCards.map((app, index) => (
             <div
               key={app.id}
+              style={{ "--i": index } as React.CSSProperties}
               className={[
-                "flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300",
+                "anim-stagger lift flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-slate-300",
                 "dark:border-zinc-500/80 dark:bg-zinc-800",
                 "dark:hover:border-sky-400/40",
               ].join(" ")}

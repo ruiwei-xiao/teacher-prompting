@@ -296,12 +296,13 @@ export default function StarredBotGrid() {
 
       {stars.length > 0 ? (
         <div className="grid gap-5 md:grid-cols-2">
-          {stars.map((star) => {
+          {stars.map((star, index) => {
             const ownedApp = star.owned ? ownedAppsById[star.appId] : undefined;
             const canManage = Boolean(star.owned && ownedApp);
 
             return (
               <AppCard
+                index={index}
                 key={star.appId}
                 badge={
                   star.owned

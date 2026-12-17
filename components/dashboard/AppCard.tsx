@@ -13,6 +13,8 @@ type Props = {
   starred?: boolean;
   onToggleStar?: () => void;
   starBusy?: boolean;
+  /** Position in the grid, for the staggered entrance. */
+  index?: number;
 };
 
 function TrashIcon() {
@@ -67,11 +69,13 @@ export default function AppCard({
   starred = false,
   onToggleStar,
   starBusy,
+  index = 0,
 }: Props) {
   return (
     <div
+      style={{ "--i": index } as React.CSSProperties}
       className={[
-        "flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 transition-colors hover:border-slate-300",
+        "anim-stagger lift flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-slate-300",
         "dark:border-zinc-500/80 dark:bg-zinc-800",
         "dark:hover:border-sky-400/40",
       ].join(" ")}
