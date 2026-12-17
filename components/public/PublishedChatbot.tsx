@@ -445,7 +445,7 @@ export default function PublishedChatbot({
                   className={[
                     "max-w-[85%] space-y-2 rounded-xl border px-4 py-2.5 text-[15px] leading-7",
                     message.role === "user"
-                      ? "border-transparent bg-slate-800 text-white"
+                      ? "border-sky-200 bg-sky-50 text-slate-800"
                       : "border-slate-200 bg-white text-slate-800",
                   ].join(" ")}
                 >
@@ -453,7 +453,7 @@ export default function PublishedChatbot({
                     <img
                       src={message.imageUrl}
                       alt="Your attachment"
-                      className="max-h-48 max-w-full rounded-lg border border-white/30 object-contain"
+                      className="max-h-48 max-w-full rounded-lg border border-sky-200 object-contain"
                     />
                   ) : null}
                   <ChatMessageBody content={message.content} />

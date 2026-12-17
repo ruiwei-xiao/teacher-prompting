@@ -6458,7 +6458,7 @@ export default function AssistantPanel({
                       "rounded-xl border px-4 py-2.5 text-sm leading-6",
                       message.role === "assistant"
                         ? "border-slate-200 bg-white text-slate-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                        : "border-transparent bg-slate-800 text-white dark:bg-zinc-700 dark:text-zinc-50",
+                        : "border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100",
                     ].join(" ")}
                   >
                     {isEditing && assistedOn ? (

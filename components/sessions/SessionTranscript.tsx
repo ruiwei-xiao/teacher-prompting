@@ -68,7 +68,7 @@ export default function SessionTranscript({
                 className={[
                   "max-w-[min(42rem,90%)] space-y-2 rounded-2xl border px-3.5 py-2.5 text-[15px] leading-6",
                   fromUser
-                    ? "border-transparent bg-slate-800 text-white dark:bg-zinc-700 dark:text-zinc-50"
+                    ? "border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100"
                     : "border-slate-200 bg-white text-slate-800 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100",
                 ].join(" ")}
               >
