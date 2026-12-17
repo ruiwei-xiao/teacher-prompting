@@ -12,7 +12,8 @@ import {
   type ReactNode,
 } from 'react';
 import type { CSSProperties, RefObject } from 'react';
-import SyllabusCiteMini from '@/components/references/SyllabusCiteMini';
+import ChatMessageBody from '@/components/chat/ChatMessageBody';
+import SyllabusCiteMini, { SyllabusCiteDemo } from '@/components/references/SyllabusCiteMini';
 import { useParams } from 'next/navigation';
 import type { PromptBuilderState } from '@/lib/app-store/types';
 import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
@@ -1763,7 +1764,7 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
           <Fragment key={index}>
             <span
               className={[
-                'max-w-[88%] rounded-lg px-2 py-1.5 text-[9.5px] leading-[1.35]',
+                'max-w-[88%] rounded-lg px-2 py-1.5 text-[9.5px] leading-[1.35] whitespace-pre-line',
                 turn.from === 'user'
                   ? 'self-end rounded-br-sm border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/60 dark:text-zinc-100'
                   : 'self-start rounded-bl-sm border border-black/5 bg-white text-slate-700 shadow-[0_1px_1px_rgba(15,23,42,0.04)] dark:border-white/5 dark:bg-zinc-900 dark:text-zinc-200',
@@ -1808,7 +1809,10 @@ function TemplatePreviewDialog({
         aria-modal="true"
         aria-label={`Preview ${template.label}`}
         onClick={(event) => event.stopPropagation()}
-        className="anim-pop flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_64px_-24px_rgba(15,23,42,0.35)] dark:border-zinc-700 dark:bg-zinc-900"
+        className={[
+          'anim-pop flex max-h-[85vh] w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_64px_-24px_rgba(15,23,42,0.35)] dark:border-zinc-700 dark:bg-zinc-900',
+          template.id === 'syllabus-bot' ? 'max-w-2xl' : 'max-w-xl',
+        ].join(' ')}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
           <div>
@@ -1828,7 +1832,16 @@ function TemplatePreviewDialog({
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50 px-5 py-4 dark:bg-zinc-950">
-          {template.sampleChat?.length ? (
+          {template.id === 'syllabus-bot' ? (
+            <>
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                What students see
+              </p>
+              <div className="mb-4">
+                <SyllabusCiteDemo />
+              </div>
+            </>
+          ) : template.sampleChat?.length ? (
             <>
               <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
                 Sample conversation
@@ -1838,7 +1851,7 @@ function TemplatePreviewDialog({
                   <div
                     key={index}
                     className={[
-                      'max-w-[85%] rounded-lg px-3 py-2 text-sm leading-6',
+                      'max-w-[85%] rounded-lg px-3 py-2 text-sm leading-6 whitespace-pre-line',
                       turn.from === 'user'
                         ? 'self-end border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100'
                         : 'self-start border border-slate-200 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
@@ -1853,9 +1866,9 @@ function TemplatePreviewDialog({
           <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
             Adds this to your prompt
           </p>
-          <pre className="whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-4 font-sans text-sm leading-6 text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
-            {template.body.trim()}
-          </pre>
+          <div className="rounded-lg border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 [&_h2]:mb-2 [&_h2]:text-[15px] [&_h2]:font-semibold [&_h2]:text-slate-900 dark:[&_h2]:text-zinc-50 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">
+            <ChatMessageBody content={template.body.trim()} />
+          </div>
         </div>
         <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 dark:border-zinc-800">
           <button

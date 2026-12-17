@@ -58,3 +58,49 @@ export default function SyllabusCiteMini({ compact = false }: { compact?: boolea
     </span>
   );
 }
+
+/** Larger version for the template preview: the chat beside the syllabus page. */
+export function SyllabusCiteDemo() {
+  return (
+    <div aria-hidden className="grid gap-3 sm:grid-cols-[1fr_1.05fr]">
+      <div className="flex flex-col gap-2 text-sm leading-6">
+        <div className="max-w-[90%] self-end rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100">
+          When is the midterm, and how much is it worth?
+        </div>
+        <div className="syl-answer max-w-[95%] self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200">
+          Week 7 (Oct 14), worth 25% of your grade.
+          <span className="syl-chip mt-2 flex w-fit items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path d="M4 1.5h5.5L13 5v9.5H4z" strokeLinejoin="round" />
+              <path d="M9.5 1.5V5H13" strokeLinejoin="round" />
+            </svg>
+            “Midterm test: Week 7 (Oct 14), 25%”
+          </span>
+        </div>
+        <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-zinc-400">
+          Students see the syllabus open beside the answer, with the passage the bot used highlighted.
+        </p>
+      </div>
+      <div className="rounded-lg border border-slate-200 bg-slate-100 p-2 dark:border-zinc-700 dark:bg-zinc-950">
+        <div className="mb-1.5 flex items-center gap-1.5 px-1 text-xs font-medium text-slate-600 dark:text-zinc-300">
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+            <path d="M4 1.5h5.5L13 5v9.5H4z" strokeLinejoin="round" />
+            <path d="M9.5 1.5V5H13" strokeLinejoin="round" />
+          </svg>
+          Syllabus.pdf
+        </div>
+        <div className="rounded bg-white px-3 py-2.5 text-[11px] leading-5 text-slate-700 shadow-sm ring-1 ring-black/5 dark:bg-zinc-900 dark:text-zinc-200">
+          <div className="text-xs font-semibold text-slate-900 dark:text-zinc-50">CSC111 · Winter 2027</div>
+          <div className="mt-1.5 font-medium text-slate-800 dark:text-zinc-100">Assessment</div>
+          <div>Quizzes (best 4 of 5): 20%</div>
+          <div className="syl-mark -mx-0.5 w-fit rounded-sm px-0.5">Midterm test: Week 7 (Oct 14), 25%</div>
+          <div>Final exam: 40%</div>
+          <div className="mt-1.5 font-medium text-slate-800 dark:text-zinc-100">Late work</div>
+          <div>10% off per day, up to 3 days.</div>
+          <div className="mt-2 h-1 w-4/5 rounded-full bg-slate-200 dark:bg-zinc-700" />
+          <div className="mt-1 h-1 w-3/5 rounded-full bg-slate-200 dark:bg-zinc-700" />
+        </div>
+      </div>
+    </div>
+  );
+}
