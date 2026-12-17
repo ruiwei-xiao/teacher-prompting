@@ -473,3 +473,34 @@ html.dark .pane-surface {
 .rich-prompt p:has(> br:only-child) {
   line-height: 0.875rem;
 }
+
+/* Music template card: notes dropped onto the staff one by one, on a loop. */
+.staff-note {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.staff-note-1 { animation: staff-note-1 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.staff-note-2 { animation: staff-note-2 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+.staff-note-3 { animation: staff-note-3 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; }
+@keyframes staff-note-1 {
+  0%, 6% { opacity: 0; transform: translateY(-10px); }
+  14% { opacity: 1; transform: translateY(1px); }
+  18%, 88% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes staff-note-2 {
+  0%, 26% { opacity: 0; transform: translateY(-10px); }
+  34% { opacity: 1; transform: translateY(1px); }
+  38%, 88% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@keyframes staff-note-3 {
+  0%, 46% { opacity: 0; transform: translateY(-10px); }
+  54% { opacity: 1; transform: translateY(1px); }
+  58%, 88% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .staff-note-1, .staff-note-2, .staff-note-3 { animation: none; opacity: 1; }
+}

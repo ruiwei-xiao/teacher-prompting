@@ -1663,8 +1663,11 @@ function MiniStaff() {
         </text>
         <text x="28" y="21" fontSize="11" fontWeight="700" fill="currentColor">4</text>
         <text x="28" y="33" fontSize="11" fontWeight="700" fill="currentColor">4</text>
-        {notes.map((n) => (
-          <g key={n.x} className={n.accent ? 'text-violet-600 dark:text-violet-400' : undefined}>
+        {notes.map((n, i) => (
+          <g
+            key={n.x}
+            className={['staff-note', `staff-note-${i + 1}`, n.accent ? 'text-violet-600 dark:text-violet-400' : ''].join(' ')}
+          >
             <ellipse cx={n.x} cy={n.y} rx="3.6" ry="2.7" transform={`rotate(-20 ${n.x} ${n.y})`} fill="currentColor" />
             <line
               x1={n.stemDown ? n.x - 3.3 : n.x + 3.3}
@@ -1687,12 +1690,14 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
   const tint = TEMPLATE_TINTS[template.id] ?? 'bg-slate-100 dark:bg-zinc-800';
   const fade = TEMPLATE_TINT_FADE[template.id] ?? 'from-slate-100 dark:from-zinc-800';
   const showStaff = template.id === 'music-staff';
+  // The music card shows the staff in place of the student's opening question.
+  const turns = showStaff ? chat.filter((turn, index) => !(index === 0 && turn.from === 'user')) : chat;
   return (
     <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3', tint].join(' ')}>
       <span className="flex flex-col gap-1.5">
-        {chat.map((turn, index) => (
+        {showStaff && <MiniStaff />}
+        {turns.map((turn, index) => (
           <Fragment key={index}>
-            {showStaff && index === 1 && <MiniStaff />}
             <span
               className={[
                 'max-w-[88%] rounded-lg px-2 py-1.5 text-[9.5px] leading-[1.35]',
