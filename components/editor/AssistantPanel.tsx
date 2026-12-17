@@ -31,6 +31,9 @@ import { isAssistedBehaviorEnabled } from "@/lib/assisted-authoring/mode-gate";
 import { getWelcomeMessage } from "@/lib/chat/welcome-message";
 import { createEditorTestRecording } from "./editor-test-recording";
 
+// Editing chat bubbles and rewriting the prompt from them is paused for now.
+const BUBBLE_EDITING_ENABLED = false;
+
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -4704,6 +4707,7 @@ export default function AssistantPanel({
   const editedMessageCount = messages.filter(messageHasEdits).length;
   /** "Update prompt" strip is for bubble edits / pipeline — hide when idle so it is not mistaken for global loading. Gate when assisted mode is off. */
   const showApplyPromptStrip =
+    BUBBLE_EDITING_ENABLED &&
     assistedOn &&
     (editedMessageCount > 0 ||
       applyBusy ||
@@ -5162,7 +5166,7 @@ export default function AssistantPanel({
             : [
                 createMessage(
                   "assistant",
-                  `Add your **Final Prompt** in the instruction panel on the left, then click **Apply current prompt** there. That saves the prompt and generates the simulated student conversation in this testcase.`,
+                  `Add your **Final Prompt** in the instruction panel on the left, then click **Run** on this test to generate the simulated student conversation.`,
                 ),
               ],
           simulatedUserTurns: undefined,
@@ -5617,6 +5621,29 @@ export default function AssistantPanel({
 
     if (typeof window === "undefined") return;
 
+    // Tests always use the prompt as written. When it changes, earlier runs
+    // and approvals no longer match it, so clear them once typing settles.
+    let lastPrompt = readStoredPrompt(appId).trim();
+    let resetTimer: ReturnType<typeof setTimeout> | null = null;
+    const resetRunsForNewPrompt = () => {
+      setTestCases((current) =>
+        current.map((tc) =>
+          tc.warmStart === "scripted" &&
+          (tc.messages.length > 0 || tc.passed || tc.verificationStatus !== "idle")
+            ? {
+                ...tc,
+                messages: [],
+                simulatedUserTurns: undefined,
+                visualizationState: null,
+                passed: false,
+                verificationStatus: "idle",
+                verificationNote: "",
+              }
+            : tc,
+        ),
+      );
+    };
+
     const syncPrompt = () => {
       setPromptMarkdown(readStoredPrompt(appId));
     };
@@ -5631,6 +5658,14 @@ export default function AssistantPanel({
         return;
       const nextPrompt = customEvent.detail?.markdown || "";
       setPromptMarkdown(nextPrompt);
+      if (
+        nextPrompt.trim() !== lastPrompt &&
+        isAssistedBehaviorEnabled(assistedAuthoringMode)
+      ) {
+        lastPrompt = nextPrompt.trim();
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(resetRunsForNewPrompt, 800);
+      }
       if (
         customEvent.detail?.applyToAllTestCases &&
         nextPrompt.trim() &&
@@ -5668,6 +5703,7 @@ export default function AssistantPanel({
     return () => {
       window.removeEventListener("instruction-doc-updated", onPromptUpdate);
       window.removeEventListener("focus", syncPrompt);
+      if (resetTimer) clearTimeout(resetTimer);
     };
   }, [
     appId,
@@ -6223,7 +6259,9 @@ export default function AssistantPanel({
             {readOnly
               ? "Read-only shared preview."
               : assistedOn
-                ? "Chat · edit bubbles · update prompt."
+                ? BUBBLE_EDITING_ENABLED
+                  ? "Chat · edit bubbles · update prompt."
+                  : "Chat with your bot to see how it replies."
                 : "Try chat · your messages use the Final Prompt on the left."}
           </div>
 
@@ -6387,7 +6425,7 @@ export default function AssistantPanel({
                           content={message.content}
                           className="text-[15px] leading-7 text-slate-800 dark:text-zinc-100"
                         />
-                        {!readOnly && assistedOn && (
+                        {BUBBLE_EDITING_ENABLED && !readOnly && assistedOn && (
                           <div className="flex items-center justify-end">
                             <button
                               type="button"
@@ -6675,7 +6713,7 @@ export default function AssistantPanel({
                   Simulated student first
                 </div>
                 <div className="mt-1 text-[11px] font-normal text-slate-600 dark:text-zinc-400">
-                  Edit student & scenario, then click **Apply current prompt**
+                  Edit student & scenario, then click **Run**
                   to generate a 5-turn preview.
                 </div>
               </button>

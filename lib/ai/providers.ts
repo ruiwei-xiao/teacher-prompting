@@ -145,7 +145,7 @@ async function sendOpenAITextOnly({
   });
 
   const body = await readUpstream(r);
-  if (!r.ok) throw new Error(`OpenAI error (${r.status}): ${JSON.stringify(body).slice(0, 500)}`);
+  if (!r.ok) throw upstreamError("OpenAI", r.status, body);
   await meterCall({
     provider: "openai",
     model,
@@ -184,7 +184,7 @@ async function sendOpenAIWithImageToolLoop(args: SendChatArgs): Promise<string> 
 
     const body = await readUpstream(r);
     if (!r.ok) {
-      throw new Error(`OpenAI error (${r.status}): ${JSON.stringify(body).slice(0, 500)}`);
+      throw upstreamError("OpenAI", r.status, body);
     }
     await meterCall({
       provider: "openai",
@@ -289,7 +289,7 @@ async function sendClaude({
   });
 
   const body = await readUpstream(r);
-  if (!r.ok) throw new Error(`Anthropic error (${r.status}): ${body}`);
+  if (!r.ok) throw upstreamError("Anthropic", r.status, body);
   await meterCall({
     provider: "anthropic",
     model,
@@ -340,7 +340,7 @@ async function sendGemini({
   });
 
   const body = await readUpstream(r);
-  if (!r.ok) throw new Error(`Gemini error (${r.status}): ${body}`);
+  if (!r.ok) throw upstreamError("Gemini", r.status, body);
   await meterCall({
     provider: "google",
     model,
@@ -353,6 +353,24 @@ async function sendGemini({
   return (
     body?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p?.text || "").join("") ?? ""
   );
+}
+
+/** Readable message for a failed provider call; never "[object Object]". */
+function upstreamError(provider: string, status: number, body: unknown): Error {
+  if (status === 429) {
+    return new Error(
+      `${provider} is busy or out of quota right now (429). Wait a minute and try again, or switch the model in Settings.`
+    );
+  }
+  let detail = "";
+  if (typeof body === "string") detail = body;
+  else if (body && typeof body === "object") {
+    const err = (body as { error?: unknown }).error;
+    const msg =
+      err && typeof err === "object" ? (err as { message?: unknown }).message : err;
+    detail = typeof msg === "string" ? msg : JSON.stringify(body);
+  }
+  return new Error(`${provider} error (${status}): ${detail.slice(0, 300)}`);
 }
 
 async function readUpstream(r: Response): Promise<any> {

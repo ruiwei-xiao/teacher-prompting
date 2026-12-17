@@ -398,7 +398,6 @@ export default function InstructionDoc({
   const onInitialTemplateStateRef = useRef(onInitialTemplateState);
   onInitialTemplateStateRef.current = onInitialTemplateState;
   const [highlightPrompt, setHighlightPrompt] = useState(false);
-  const [applyConfirmation, setApplyConfirmation] = useState(false);
   const [diffPreviewLines, setDiffPreviewLines] = useState<PromptDiffLine[]>([]);
   const [diffSummary, setDiffSummary] = useState('');
   const valueRef = useRef<string>(DEFAULT_PROMPT);
@@ -733,12 +732,6 @@ export default function InstructionDoc({
   }, [highlightPrompt]);
 
   useEffect(() => {
-    if (!applyConfirmation) return;
-    const timer = window.setTimeout(() => setApplyConfirmation(false), 1800);
-    return () => window.clearTimeout(timer);
-  }, [applyConfirmation]);
-
-  useEffect(() => {
     if (!templateModalOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setTemplateModalOpen(false);
@@ -746,16 +739,6 @@ export default function InstructionDoc({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [templateModalOpen]);
-
-  const applyCurrentPrompt = useCallback(() => {
-    const normalized = normalizeText(value);
-    savePromptText(normalized, appId, { applyToAllTestCases: true });
-    // Diff is only useful while reviewing a revision; dismiss once the prompt is applied.
-    setDiffPreviewLines([]);
-    setDiffSummary('');
-    setHighlightPrompt(true);
-    setApplyConfirmation(true);
-  }, [appId, value]);
 
   const onTeacherAttachFiles = useCallback(
     async (files: FileList | null) => {
@@ -896,15 +879,15 @@ export default function InstructionDoc({
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       {tabsEnabled ? (
         <div className="shrink-0 border-b border-slate-200 bg-slate-50/70 px-4 pt-2 dark:border-zinc-800 dark:bg-zinc-950">
-          <div className="flex items-center justify-between gap-3">
-            <ol role="tablist" aria-label="Bot setup steps" className="flex items-center gap-1 pb-2">
+          <div className="relative flex items-center justify-center gap-3">
+            <ol role="tablist" aria-label="Bot setup steps" className="flex items-center gap-2 py-1.5">
               {INSTRUCTION_DOC_TABS.map((tab, index) => {
                 const selected = activeTab === tab.id;
                 const done = tab.id === 'templates' && Boolean(selectedTemplateId) && !selected;
                 return (
-                  <li key={tab.id} className="flex items-center gap-1">
+                  <li key={tab.id} className="flex items-center gap-2">
                     {index > 0 && (
-                      <span aria-hidden className="relative h-px w-5 overflow-hidden bg-slate-200 dark:bg-zinc-800">
+                      <span aria-hidden className="relative h-px w-10 overflow-hidden sm:w-16 bg-slate-200 dark:bg-zinc-800">
                         <span
                           className={[
                             'absolute inset-0 origin-left bg-slate-400 transition-transform duration-300 ease-[var(--ease-out)] dark:bg-zinc-500',
@@ -921,7 +904,7 @@ export default function InstructionDoc({
                       aria-label={`Step ${index + 1}: ${tab.label}`}
                       onClick={() => onTabChange?.(tab.id)}
                       className={[
-                        'flex items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1 pr-3 text-sm font-medium transition-colors',
+                        'flex items-center gap-2 whitespace-nowrap rounded-full py-1 pl-1 pr-3.5 text-sm font-medium transition-colors',
                         selected
                           ? 'bg-white text-slate-900 ring-1 ring-slate-300 dark:bg-zinc-900 dark:text-zinc-50 dark:ring-zinc-700'
                           : 'text-slate-500 hover:text-slate-800 dark:text-zinc-400 dark:hover:text-zinc-200',
@@ -929,7 +912,7 @@ export default function InstructionDoc({
                     >
                       <span
                         className={[
-                          'tabular flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold transition-colors duration-200',
+                          'flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-200',
                           selected
                             ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
                             : done
@@ -937,13 +920,7 @@ export default function InstructionDoc({
                               : 'bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300',
                         ].join(' ')}
                       >
-                        {done ? (
-                          <svg viewBox="0 0 12 12" className="anim-dot h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                            <path d="M2.5 6.5l2.2 2.2L9.5 3.8" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        ) : (
-                          index + 1
-                        )}
+                        <StepIcon id={tab.id} />
                       </span>
                       {tab.label}
                     </button>
@@ -951,20 +928,12 @@ export default function InstructionDoc({
                 );
               })}
             </ol>
-            <div className="mb-2 flex shrink-0 items-center gap-3">
+            <div className="absolute right-0 top-1/2 flex shrink-0 -translate-y-1/2 items-center gap-3">
               <LivePresence
                 status={livePrompt.status}
                 peers={livePrompt.peers}
                 shared={sharing.shared}
               />
-              <button
-                ref={spotlightApplyPromptRef}
-                type="button"
-                onClick={applyCurrentPrompt}
-                className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-              >
-                {applyConfirmation ? 'Applied' : 'Apply current prompt'}
-              </button>
             </div>
           </div>
         </div>
@@ -977,23 +946,12 @@ export default function InstructionDoc({
             </span>
             <span className="text-sm text-slate-600 dark:text-zinc-300">{promptHint}</span>
           </div>
-          {!readOnly && (
-            <button
-              ref={spotlightApplyPromptRef}
-              type="button"
-              onClick={applyCurrentPrompt}
-              className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
-            >
-              {applyConfirmation ? 'Applied' : 'Apply current prompt'}
-            </button>
-          )}
         </div>
         {!readOnly && (
           <p className="text-[11px] leading-snug text-slate-500 dark:text-zinc-400">
             The first time you open an app, a guided spotlight walks the Final Prompt, attachments, templates, then the
-            test suite on the right. New apps auto-generate previews when a prompt is available; use{' '}
-            <span className="font-medium text-slate-700 dark:text-zinc-300">Apply current prompt</span> to refresh them
-            after edits.
+            test suite on the right. Tests always use the prompt as written here; editing it clears earlier
+            test runs so you can run them again.
           </p>
         )}
       </div>
@@ -1495,6 +1453,44 @@ function ReferencePanel({
 }
 
 /** A portrait template tile with its name underneath, like a document template gallery. */
+/** Step tab icons: template grid, pencil on a page, chat with a check. */
+function StepIcon({ id }: { id: string }) {
+  const common = {
+    viewBox: '0 0 16 16',
+    className: 'h-3.5 w-3.5',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  if (id === 'templates') {
+    return (
+      <svg {...common}>
+        <rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" />
+        <rect x="9" y="2.5" width="4.5" height="4.5" rx="1" />
+        <rect x="2.5" y="9" width="4.5" height="4.5" rx="1" />
+        <rect x="9" y="9" width="4.5" height="4.5" rx="1" />
+      </svg>
+    );
+  }
+  if (id === 'prompt') {
+    return (
+      <svg {...common}>
+        <path d="M9.5 2.5H4a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7" />
+        <path d="M12.2 2.3a1.1 1.1 0 0 1 1.5 1.5L8.5 9 6.5 9.5 7 7.5z" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z" />
+      <path d="M5.8 6.8l1.4 1.4 3-3" />
+    </svg>
+  );
+}
+
 function TemplateTile({
   index,
   chosen,

@@ -22,8 +22,7 @@ export const EDITOR_SPOTLIGHT_STEPS: readonly EditorSpotlightStepDef[] = [
   { id: 3, assistedOnly: true }, // Simulated learner chat
   { id: 4, assistedOnly: true }, // Case 1
   { id: 5, assistedOnly: true }, // Case 2
-  { id: 6, assistedOnly: true }, // Chat panel — edit bubbles & update prompt
-  { id: 7, assistedOnly: true }, // Apply current prompt
+  { id: 6, assistedOnly: true }, // Chat panel
   { id: 8, assistedOnly: true }, // Add your own cases
   { id: 9, assistedOnly: true }, // Mark pass
   { id: 10, assistedOnly: true }, // Publish & share (all-pass)
@@ -64,7 +63,7 @@ export function editorSpotlightTourTitle(step: number): string {
     case 5:
       return "Edge case";
     case 6:
-      return "Chat panel — edit bubbles & update prompt";
+      return "Chat panel";
     case 7:
       return "Apply current prompt";
     case 8:
@@ -132,14 +131,9 @@ export function editorSpotlightTourBody(step: number): ReactNode {
     case 6:
       return (
         <>
-          This whole <strong className="font-medium text-slate-800 dark:text-zinc-200">chat panel</strong> is where you
-          refine turns: use <strong className="font-medium text-slate-800 dark:text-zinc-200">Edit bubble</strong> on a
-          learner message to change what the simulated student said, then save and run{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Update prompt</strong> below the thread.
-          That updates the <strong className="font-medium text-slate-800 dark:text-zinc-200">system prompt</strong> on
-          the left to match your edited conversation. The next step shows{" "}
-          <strong className="font-medium text-slate-800 dark:text-zinc-200">Apply current prompt</strong> to refresh
-          previews.
+          This <strong className="font-medium text-slate-800 dark:text-zinc-200">chat panel</strong> shows each test
+          conversation. Read how your bot replies, then change the prompt on the left if something is off. Tests always use the latest prompt; edits clear old runs
+          so you can run them again.
         </>
       );
     case 7:
