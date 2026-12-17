@@ -4616,6 +4616,7 @@ export default function AssistantPanel({
   const displayName = appName.trim() || appId;
   const assistedOn = isAssistedBehaviorEnabled(assistedAuthoringMode);
   const [input, setInput] = useState("");
+  const composerInputRef = useRef<HTMLInputElement | null>(null);
   const [testCases, setTestCases] = useState<TestCaseSet[]>(() =>
     readOnly
       ? createInitialTestCases(displayName, true)
@@ -5036,6 +5037,41 @@ export default function AssistantPanel({
     setEditingMessageId(null);
     setEditingDraft("");
     clearPromptUpdateState();
+  }
+
+  /** Add a blank conversation: the teacher types as the student. */
+  function addConversationTest() {
+    const nextIndex = testCases.length + 1;
+    const preset: TestCasePreset = {
+      purposeLabel: "Your conversation",
+      scenarioSummary: "You play the student. Type in the chat on the right.",
+      round1User: "",
+      round1Assistant: "",
+      round2User: "",
+      round2Assistant: "",
+      round3User: "",
+    };
+    const created = createTestCaseSet(
+      `Conversation ${nextIndex}`,
+      displayName,
+      readOnly,
+      null,
+      preset,
+      { warmStart: "teacher", teacherEntry: "scratch" },
+    );
+    const nextCase: TestCaseSet = { ...created, messages: [] };
+    setTestCases((current) => [...current, nextCase]);
+    setActiveTestCaseId(nextCase.id);
+    setInput("");
+    setAttachedFileName("");
+    setAttachedFileText("");
+    setAttachedImageName("");
+    setAttachedImageUrl("");
+    setEditingMessageId(null);
+    setEditingDraft("");
+    clearPromptUpdateState();
+    setAddTestCaseChoiceOpen(false);
+    window.setTimeout(() => composerInputRef.current?.focus(), 50);
   }
 
   function confirmAddTestCase(entry: TeacherEntryMode) {
@@ -5628,7 +5664,9 @@ export default function AssistantPanel({
     const resetRunsForNewPrompt = () => {
       setTestCases((current) =>
         current.map((tc) =>
-          tc.warmStart === "scripted" &&
+          tc.warmStart === "teacher" && tc.passed
+            ? { ...tc, passed: false, verificationStatus: "idle", verificationNote: "" }
+            : tc.warmStart === "scripted" &&
           (tc.messages.length > 0 || tc.passed || tc.verificationStatus !== "idle")
             ? {
                 ...tc,
@@ -6080,13 +6118,14 @@ export default function AssistantPanel({
                 const active = testCase.id === activeTestCase?.id;
                 const running = runningTestCaseId === testCase.id;
                 const hasRun = testCase.messages.some((m) => m.role === "user");
+                const conversation = testCase.warmStart === "teacher";
                 const status = running
                   ? { label: "Running…", cls: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:ring-sky-800" }
                   : testCase.passed
                     ? { label: "Approved", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:ring-emerald-800" }
                     : hasRun
                       ? { label: "Ready to review", cls: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:ring-amber-800" }
-                      : { label: "Not run yet", cls: "bg-slate-100 text-slate-500 ring-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700" };
+                      : { label: conversation ? "Not started" : "Not run yet", cls: "bg-slate-100 text-slate-500 ring-slate-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700" };
                 return (
                   <div
                     key={testCase.id}
@@ -6126,6 +6165,7 @@ export default function AssistantPanel({
                         </span>
                       </button>
                       <div className="flex shrink-0 items-center gap-0.5">
+                        {!conversation && (
                         <button
                           type="button"
                           onClick={() => openTestCaseEdit(testCase)}
@@ -6138,6 +6178,7 @@ export default function AssistantPanel({
                             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zm-2.207 2.207L4 13.172V16h2.828l7.379-7.379-2.828-2.828z" fill="currentColor" />
                           </svg>
                         </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => deleteTestCase(testCase.id)}
@@ -6153,6 +6194,22 @@ export default function AssistantPanel({
                       </div>
                     </div>
                     <div className="mt-3 flex items-center gap-2">
+                      {conversation ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectTestCase(testCase.id);
+                          window.setTimeout(() => composerInputRef.current?.focus(), 50);
+                        }}
+                        disabled={busy || applyBusy}
+                        className="pressable inline-flex h-8 items-center gap-1.5 rounded-lg bg-sky-600 px-3 text-xs font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-sky-700 disabled:opacity-50"
+                      >
+                        <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M2.5 4a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 13.5 4v5.5A1.5 1.5 0 0 1 12 11H7l-3 2.5V11a1.5 1.5 0 0 1-1.5-1.5z" />
+                        </svg>
+                        {hasRun ? "Continue chat" : "Start chat"}
+                      </button>
+                      ) : (
                       <button
                         type="button"
                         onClick={() => void runTestCase(testCase.id)}
@@ -6168,11 +6225,12 @@ export default function AssistantPanel({
                         )}
                         {running ? "Running" : hasRun ? "Run again" : "Run"}
                       </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => toggleTestCaseApproved(testCase.id)}
                         disabled={!hasRun || running}
-                        title={hasRun ? undefined : "Run this test first"}
+                        title={hasRun ? undefined : conversation ? "Chat first" : "Run this test first"}
                         className={[
                           "pressable inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium disabled:opacity-40",
                           testCase.passed
@@ -6192,7 +6250,7 @@ export default function AssistantPanel({
               <button
                 ref={spotlightTargetRefs?.addCase}
                 type="button"
-                onClick={() => confirmAddTestCase("configure")}
+                onClick={addConversationTest}
                 disabled={busy || applyBusy || Boolean(runningTestCaseId)}
                 className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-3 text-sm font-medium text-slate-600 hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-900"
               >
@@ -6574,6 +6632,7 @@ export default function AssistantPanel({
                   <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" /><path d="M4.5 9.5a5.5 5.5 0 0011 0M10 15v2.5" strokeLinecap="round" /></svg>
                 </button>
                 <input
+                  ref={composerInputRef}
                   className="h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-slate-400 focus:shadow-[0_0_0_3px_rgba(2,132,199,0.12)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   placeholder={
                     listening ? "Listening…" : "Message, voice, file, or image"
