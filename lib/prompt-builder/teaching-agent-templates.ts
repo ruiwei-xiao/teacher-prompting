@@ -173,6 +173,7 @@ Provide **dyslexia-friendly literacy support** for **students with dyslexia**. P
   },
   {
     id: "virtual-lab",
+    hidden: true,
     sampleChat: [
       { from: "user", text: "What happens if I add more heat?" },
       { from: "bot", text: "Predict first: will the reaction speed up or slow down? Then we'll compare the before, during and after states." },
@@ -193,6 +194,7 @@ You are a **virtual lab coach**. Treat the lesson like a guided **visual lab**: 
   },
   {
     id: "function-graph",
+    hidden: true,
     sampleChat: [
       { from: "user", text: "Can you graph y = 2x + 1?" },
       { from: "bot", text: "Here's y = 2x + 1: slope 2, crossing the y-axis at 1. What is y when x = 3?" },
