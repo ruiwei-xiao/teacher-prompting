@@ -504,3 +504,33 @@ html.dark .pane-surface {
 @media (prefers-reduced-motion: reduce) {
   .staff-note-1, .staff-note-2, .staff-note-3 { animation: none; opacity: 1; }
 }
+
+/* Syllabus Bot illustration: answer appears, its source chip pulses, and
+   the cited syllabus line is highlighted, on a loop. */
+.syl-answer { animation: syl-answer 5.2s ease-out infinite; }
+.syl-chip { animation: syl-chip 5.2s ease-out infinite; }
+.syl-mark {
+  background-image: linear-gradient(rgb(252 211 77 / 0.75), rgb(252 211 77 / 0.75));
+  background-repeat: no-repeat;
+  background-position: left center;
+  animation: syl-mark 5.2s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
+}
+@keyframes syl-answer {
+  0%, 8% { opacity: 0; transform: translateY(4px); }
+  16%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@keyframes syl-chip {
+  0%, 24% { box-shadow: 0 0 0 0 rgb(245 158 11 / 0); }
+  30% { box-shadow: 0 0 0 3px rgb(245 158 11 / 0.35); }
+  40%, 100% { box-shadow: 0 0 0 0 rgb(245 158 11 / 0); }
+}
+@keyframes syl-mark {
+  0%, 30% { background-size: 0% 100%; }
+  46%, 92% { background-size: 100% 100%; }
+  100% { background-size: 0% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .syl-answer, .syl-chip { animation: none; }
+  .syl-mark { animation: none; background-size: 100% 100%; }
+}

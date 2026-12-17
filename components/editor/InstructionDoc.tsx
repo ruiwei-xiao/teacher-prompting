@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { CSSProperties, RefObject } from 'react';
+import SyllabusCiteMini from '@/components/references/SyllabusCiteMini';
 import { useParams } from 'next/navigation';
 import type { PromptBuilderState } from '@/lib/app-store/types';
 import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
@@ -1744,6 +1745,13 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
   const chat = template.sampleChat ?? [];
   const tint = TEMPLATE_TINTS[template.id] ?? 'bg-slate-100 dark:bg-zinc-800';
   const fade = TEMPLATE_TINT_FADE[template.id] ?? 'from-slate-100 dark:from-zinc-800';
+  if (template.id === 'syllabus-bot') {
+    return (
+      <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3 pb-2', tint].join(' ')}>
+        <SyllabusCiteMini />
+      </span>
+    );
+  }
   const showStaff = template.id === 'music-staff';
   // The music card shows the staff in place of the student's opening question.
   const turns = showStaff ? chat.filter((turn, index) => !(index === 0 && turn.from === 'user')) : chat;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SyllabusCiteMini from "@/components/references/SyllabusCiteMini";
 
 // An illustrative preview of the product shown next to the sign-in panel.
 // Top left: an instructor (avatar + a miniature of the real editor, cycling
@@ -316,19 +317,25 @@ function TemplateStep({ tick }: { tick: number }) {
             <div key={t.id} className="min-w-0">
               <div
                 className={[
-                  "relative h-28 rounded-lg border p-1.5 transition-all duration-300",
+                  "relative h-28 overflow-hidden rounded-lg border p-1.5 transition-all duration-300",
                   t.tint,
                   selected
                     ? "border-sky-500 ring-2 ring-sky-200 dark:ring-sky-900"
                     : "border-slate-200 dark:border-zinc-700",
                 ].join(" ")}
               >
-                <div className="ml-auto w-fit max-w-[90%] rounded-md border border-sky-200 bg-sky-50 px-1 py-0.5 text-[8px] leading-tight text-slate-700">
-                  {t.lines[0]}
-                </div>
-                <div className="mt-1 w-fit max-w-[90%] rounded-md border border-slate-200 bg-white px-1 py-0.5 text-[8px] leading-tight text-slate-700">
-                  {t.lines[1]}
-                </div>
+                {t.id === "syllabus" ? (
+                  <SyllabusCiteMini compact />
+                ) : (
+                  <>
+                    <div className="ml-auto w-fit max-w-[90%] rounded-md border border-sky-200 bg-sky-50 px-1 py-0.5 text-[8px] leading-tight text-slate-700">
+                      {t.lines[0]}
+                    </div>
+                    <div className="mt-1 w-fit max-w-[90%] rounded-md border border-slate-200 bg-white px-1 py-0.5 text-[8px] leading-tight text-slate-700">
+                      {t.lines[1]}
+                    </div>
+                  </>
+                )}
                 {selected && (
                   <span className="landing-preview-msg absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-sky-600 text-white ring-2 ring-white dark:ring-zinc-900">
                     <CheckIcon className="h-2.5 w-2.5" />
