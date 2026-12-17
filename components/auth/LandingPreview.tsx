@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import SyllabusCiteMini from "@/components/references/SyllabusCiteMini";
+import DyslexiaReadMini from "@/components/references/DyslexiaReadMini";
+import DesignChecklistMini from "@/components/references/DesignChecklistMini";
 
 // An illustrative preview of the product shown next to the sign-in panel.
 // Top left: an instructor (avatar + a miniature of the real editor, cycling
@@ -35,14 +37,21 @@ const TEMPLATES = [
     name: "Exam Preparation Bot",
     audience: "Student-facing",
     tint: "bg-rose-50 dark:bg-rose-950/30",
-    lines: ["Quiz me on loops", "What does range(3) give?"],
+    lines: ["Help me review for the midterm", "☑ Loops ☐ Lists ☐ Recursion · Which feels weakest?"],
   },
   {
     id: "design",
     name: "Instructional Design Bot",
     audience: "Teacher-facing",
     tint: "bg-emerald-50 dark:bg-emerald-950/30",
-    lines: ["Draft a lab activity", "Who is it for?"],
+    lines: [],
+  },
+  {
+    id: "dyslexia",
+    name: "Dyslexia-friendly literacy support",
+    audience: "Student-facing",
+    tint: "bg-orange-50 dark:bg-orange-950/30",
+    lines: [],
   },
 ];
 const PICKED_TEMPLATE = 1;
@@ -88,10 +97,9 @@ const STUDENTS: StudentChat[] = [
     color: "bg-rose-500",
     messages: [
       { role: "student", text: "Can you just tell me what's on the midterm?" },
-      {
-        role: "bot",
-        text: "Loops, lists and functions. Let's practise: what does range(3) produce?",
-      },
+      { role: "bot", text: "☑ Lists  ☐ Loops  ☐ Functions · 1 of 3 reviewed. Which feels weakest?" },
+      { role: "student", text: "Loops, I guess." },
+      { role: "bot", text: "Q1: what does range(3) produce?" },
       { role: "student", text: "0, 1, 2, 3?" },
       {
         role: "bot",
@@ -310,7 +318,7 @@ function TemplateStep({ tick }: { tick: number }) {
   const picked = tick >= PICK_AT;
   return (
     <div className="landing-preview-msg flex h-full flex-col">
-      <div className="grid grid-cols-3 gap-3 px-1 pt-1.5">
+      <div className="grid grid-cols-4 gap-2.5 px-1 pt-1.5">
         {TEMPLATES.map((t, i) => {
           const selected = picked && i === PICKED_TEMPLATE;
           return (
@@ -326,6 +334,10 @@ function TemplateStep({ tick }: { tick: number }) {
               >
                 {t.id === "syllabus" ? (
                   <SyllabusCiteMini compact />
+                ) : t.id === "dyslexia" ? (
+                  <DyslexiaReadMini compact />
+                ) : t.id === "design" ? (
+                  <DesignChecklistMini compact />
                 ) : (
                   <>
                     <div className="ml-auto w-fit max-w-[90%] rounded-md border border-sky-200 bg-sky-50 px-1 py-0.5 text-[8px] leading-tight text-slate-700">

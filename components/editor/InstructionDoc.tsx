@@ -14,6 +14,8 @@ import {
 import type { CSSProperties, RefObject } from 'react';
 import ChatMessageBody from '@/components/chat/ChatMessageBody';
 import SyllabusCiteMini, { SyllabusCiteDemo } from '@/components/references/SyllabusCiteMini';
+import DyslexiaReadMini, { DyslexiaReadDemo } from '@/components/references/DyslexiaReadMini';
+import DesignChecklistMini, { DesignChecklistDemo } from '@/components/references/DesignChecklistMini';
 import { useParams } from 'next/navigation';
 import type { PromptBuilderState } from '@/lib/app-store/types';
 import { useLivePrompt, type LivePromptPeer, type LivePromptStatus } from './useLivePrompt';
@@ -1742,6 +1744,9 @@ function MiniStaff() {
   );
 }
 
+/** Templates whose preview shows a wide illustration instead of a sample chat. */
+const WIDE_PREVIEW_TEMPLATES = new Set(['syllabus-bot', 'dyslexia-support', 'instructional-design']);
+
 function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
   const chat = template.sampleChat ?? [];
   const tint = TEMPLATE_TINTS[template.id] ?? 'bg-slate-100 dark:bg-zinc-800';
@@ -1750,6 +1755,20 @@ function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
     return (
       <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3 pb-2', tint].join(' ')}>
         <SyllabusCiteMini />
+      </span>
+    );
+  }
+  if (template.id === 'dyslexia-support') {
+    return (
+      <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3 pb-2', tint].join(' ')}>
+        <DyslexiaReadMini />
+      </span>
+    );
+  }
+  if (template.id === 'instructional-design') {
+    return (
+      <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3 pb-2', tint].join(' ')}>
+        <DesignChecklistMini />
       </span>
     );
   }
@@ -1811,7 +1830,7 @@ function TemplatePreviewDialog({
         onClick={(event) => event.stopPropagation()}
         className={[
           'anim-pop flex max-h-[85vh] w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_24px_64px_-24px_rgba(15,23,42,0.35)] dark:border-zinc-700 dark:bg-zinc-900',
-          template.id === 'syllabus-bot' ? 'max-w-2xl' : 'max-w-xl',
+          WIDE_PREVIEW_TEMPLATES.has(template.id) ? 'max-w-2xl' : 'max-w-xl',
         ].join(' ')}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
@@ -1839,6 +1858,24 @@ function TemplatePreviewDialog({
               </p>
               <div className="mb-4">
                 <SyllabusCiteDemo />
+              </div>
+            </>
+          ) : template.id === 'dyslexia-support' ? (
+            <>
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                What students see
+              </p>
+              <div className="mb-4">
+                <DyslexiaReadDemo />
+              </div>
+            </>
+          ) : template.id === 'instructional-design' ? (
+            <>
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+                What instructors see
+              </p>
+              <div className="mb-4">
+                <DesignChecklistDemo />
               </div>
             </>
           ) : template.sampleChat?.length ? (

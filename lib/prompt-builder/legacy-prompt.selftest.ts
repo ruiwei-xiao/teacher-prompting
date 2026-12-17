@@ -43,15 +43,29 @@ console.log("legacy-prompt selftest ok");
   console.log("exam-prep upgrade ok");
 }
 
-// Instructional design: the old "(Teacher Facing)" heading upgrades and is still recognised.
+// Instructional design: every saved version upgrades to the principle-checklist body.
 {
   const design = TEACHING_AGENT_TEMPLATES.find((t) => t.id === "instructional-design")!;
-  const oldHeading = design.body.replace(
+  const at = design.body.indexOf("with **the design principle they choose**");
+  const oldSteps = `with **backward design**: learning objectives first, then assessments that show the objectives were met, then learning activities.
+
+- Start by asking about the course, the students (level, prior knowledge, class size) and constraints (time, format, tools).
+- Write measurable learning objectives (use action verbs, e.g. from Bloom's taxonomy) and check that every activity and assessment lines up with one.
+- Suggest evidence-based practices (retrieval practice, worked examples, peer instruction, formative checks) and say briefly why each fits.
+- Offer drafts the instructor can edit — outlines, rubrics, slide plans, discussion prompts — and ask for feedback before going further.
+- Flag workload, accessibility and academic-integrity issues (including student AI use) when they come up.
+`;
+  const renamed = design.body.slice(0, at) + oldSteps; // 2026-12-16, after the rename
+  const teacherFacing = renamed.replace(
     "## Teaching template: Instructional Design Bot\n",
     "## Teaching template: Instructional Design Bot (Teacher Facing)\n",
   );
-  assert.notEqual(oldHeading, design.body);
-  assert.equal(upgradeLegacyPrompt(oldHeading).trimEnd(), design.body.trimEnd());
-  assert.equal(findSelectedTemplateId(oldHeading, TEACHING_AGENT_TEMPLATES), "instructional-design");
-  console.log("instructional-design rename ok");
+  const noFillIn = teacherFacing.replace("plan [course, unit or lesson] with", "plan a lesson, unit or course with");
+  for (const saved of [renamed, teacherFacing, noFillIn]) {
+    assert.notEqual(saved, design.body);
+    assert.equal(findSelectedTemplateId(saved, TEACHING_AGENT_TEMPLATES), "instructional-design");
+    assert.equal(upgradeLegacyPrompt(saved).trimEnd(), design.body.trimEnd());
+  }
+  assert.ok(design.body.includes("UDL") && design.body.includes("KLI"));
+  console.log("instructional-design upgrade ok");
 }

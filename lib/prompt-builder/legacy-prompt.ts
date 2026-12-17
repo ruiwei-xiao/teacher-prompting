@@ -6,6 +6,10 @@
 import { DEFAULT_BOT_DESCRIPTION } from "@/lib/app-store/default-description";
 import { TEACHING_AGENT_TEMPLATES } from "./teaching-agent-templates";
 
+const designBody = TEACHING_AGENT_TEMPLATES.find((t) => t.id === "instructional-design")!.body;
+// Everything after "Help the instructor plan [course, unit or lesson] " (2026-12-17 rewrite).
+const DESIGN_STEPS = designBody.slice(designBody.indexOf("with **the design principle they choose**")).trimEnd() + "\n";
+
 const OLD_EXAM_PREP_STEPS = `- Start by asking which exam and which topics feel weakest, then plan a short practice round.
 - Ask **one practice question at a time** in the style of the exam. Wait for the student's answer before giving feedback.
 - Give hints before full solutions, and explain why a wrong answer is wrong.
@@ -20,9 +24,19 @@ const NEW_EXAM_PREP_STEPS = `1. **Show the topic checklist first.** List every e
 - Never give answers to a live or graded exam; for those, remind them of the academic integrity policy.
 `;
 
+const OLD_DESIGN_STEPS = `with **backward design**: learning objectives first, then assessments that show the objectives were met, then learning activities.
+
+- Start by asking about the course, the students (level, prior knowledge, class size) and constraints (time, format, tools).
+- Write measurable learning objectives (use action verbs, e.g. from Bloom's taxonomy) and check that every activity and assessment lines up with one.
+- Suggest evidence-based practices (retrieval practice, worked examples, peer instruction, formative checks) and say briefly why each fits.
+- Offer drafts the instructor can edit — outlines, rubrics, slide plans, discussion prompts — and ask for feedback before going further.
+- Flag workload, accessibility and academic-integrity issues (including student AI use) when they come up.
+`;
+
 /**
  * [old wording, current wording] per template, oldest change first.
- * Fill-ins came first; the exam-prep checklist steps on 2026-12-16.
+ * Fill-ins came first; the exam-prep checklist steps on 2026-12-16; the
+ * instructional-design principle checklist on 2026-12-17.
  */
 const FILL_IN_EDITS: Record<string, [string, string][]> = {
   "syllabus-bot": [
@@ -48,6 +62,7 @@ const FILL_IN_EDITS: Record<string, [string, string][]> = {
       "## Teaching template: Instructional Design Bot (Teacher Facing)\n",
       "## Teaching template: Instructional Design Bot\n",
     ],
+    [OLD_DESIGN_STEPS, DESIGN_STEPS],
   ],
   "music-staff": [
     ["You are a **music staff coach**. Use", "You are a **music staff coach** for [students' level, e.g. beginner piano]. Use"],

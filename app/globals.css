@@ -534,3 +534,54 @@ html.dark .pane-surface {
   .syl-answer, .syl-chip { animation: none; }
   .syl-mark { animation: none; background-size: 100% 100%; }
 }
+
+/* Dyslexia template illustration: the chunked reply appears and its keyword
+   is marked, on a 6s loop. */
+.dys-card { animation: dys-card 6s ease-out infinite; }
+@keyframes dys-card {
+  0%, 6% { opacity: 0; transform: translateY(4px); }
+  14%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.dys-key {
+  background-image: linear-gradient(rgb(253 186 116 / 0.6), rgb(253 186 116 / 0.6));
+  background-repeat: no-repeat;
+  background-position: left center;
+  animation: dys-key 6s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
+}
+@keyframes dys-key {
+  0%, 26% { background-size: 0% 100%; }
+  38%, 92% { background-size: 100% 100%; }
+  100% { background-size: 0% 100%; }
+}
+
+/* Instructional design illustration: UDL is picked, the syllabus line for
+   the current checklist item is highlighted, then the item is ticked. */
+.dsn-pick { animation: dsn-pick 6s ease-out infinite; }
+@keyframes dsn-pick {
+  0%, 8% { background-color: transparent; border-color: rgb(203 213 225); color: inherit; }
+  14%, 92% { background-color: rgb(16 185 129); border-color: rgb(16 185 129); color: white; }
+  100% { background-color: transparent; border-color: rgb(203 213 225); color: inherit; }
+}
+.dsn-mark {
+  background-image: linear-gradient(rgb(110 231 183 / 0.7), rgb(110 231 183 / 0.7));
+  background-repeat: no-repeat;
+  background-position: left center;
+  animation: dsn-mark 6s cubic-bezier(0.3, 0.7, 0.2, 1) infinite;
+}
+@keyframes dsn-mark {
+  0%, 24% { background-size: 0% 100%; }
+  38%, 92% { background-size: 100% 100%; }
+  100% { background-size: 0% 100%; }
+}
+.dsn-todo { animation: dsn-todo 6s steps(1, end) infinite; }
+.dsn-done { animation: dsn-done 6s steps(1, end) infinite; }
+@keyframes dsn-todo { 0% { opacity: 1; } 55% { opacity: 0; } 96% { opacity: 1; } }
+@keyframes dsn-done { 0% { opacity: 0; } 55% { opacity: 1; } 96% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .dys-card, .dsn-pick, .dsn-todo, .dsn-done { animation: none; }
+  .dys-key, .dsn-mark { animation: none; background-size: 100% 100%; }
+  .dsn-pick { background-color: rgb(16 185 129); border-color: rgb(16 185 129); color: white; }
+  .dsn-done { opacity: 1; }
+  .dsn-todo { opacity: 0; }
+}
