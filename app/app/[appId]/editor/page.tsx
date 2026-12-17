@@ -34,7 +34,6 @@ import {
   buildEducatorSharePatchBody,
   educatorSharePatchErrorMessage,
 } from "@/lib/workspace-api/share-patch-body";
-import { resolveAssistedAuthoringMode } from "@/lib/assisted-authoring/resolve";
 import {
   adoptOwnerVersionPointers,
   applySuccessfulOwnerPatch,
@@ -233,7 +232,8 @@ export default function EditorPage({
           setSharedByName(
             typeof body.sharing?.ownerName === "string" ? body.sharing.ownerName : ""
           );
-          setAssistedAuthoringMode(resolveAssistedAuthoringMode(body.app));
+          // Testing is always on in the editor; older bots saved as off are treated as on.
+          setAssistedAuthoringMode(true);
           setModeHydrated(true); // Mark as hydrated after first successful load
           if (body.app.provider && body.app.model) {
             setHeaderModelLabel(getModelLabel(body.app.provider, body.app.model));
@@ -601,21 +601,6 @@ export default function EditorPage({
     editorTab,
   ]);
 
-  const [enablingTesting, setEnablingTesting] = useState(false);
-  const enableTesting = useCallback(async () => {
-    setEnablingTesting(true);
-    try {
-      const res = await fetch(`/api/apps/${appId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assistedAuthoringMode: true }),
-      });
-      if (res.ok) setAssistedAuthoringMode(true);
-    } finally {
-      setEnablingTesting(false);
-    }
-  }, [appId]);
-
   const replayEditorGuide = useCallback(() => {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(editorSpotlightTourStorageKey(appId));
@@ -652,7 +637,7 @@ export default function EditorPage({
       };
     });
     setAppName(fields.name);
-    setAssistedAuthoringMode(fields.assistedAuthoringMode);
+    setAssistedAuthoringMode(true);
     const provider = supportedProvider(fields.provider);
     if (provider) {
       setHeaderModelLabel(getModelLabel(provider, fields.model));
@@ -823,25 +808,6 @@ export default function EditorPage({
                   }}
                   testingPanel={
                     <div className="h-full">
-                      {modeHydrated && !assistedAuthoringMode && (
-                        <div className="anim-fade m-4 rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center dark:border-zinc-700">
-                          <p className="text-sm font-medium text-slate-800 dark:text-zinc-100">
-                            Testing is off for this bot
-                          </p>
-                          <p className="mx-auto mt-1 max-w-sm text-xs text-slate-500 dark:text-zinc-400">
-                            Turn it on to get a regular student and an edge-case
-                            student you can run against your prompt and approve.
-                          </p>
-                          <button
-                            type="button"
-                            disabled={enablingTesting}
-                            onClick={() => void enableTesting()}
-                            className="pressable mt-3 rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-sky-700 disabled:opacity-60"
-                          >
-                            {enablingTesting ? "Turning on…" : "Turn on testing"}
-                          </button>
-                        </div>
-                      )}
                       <div ref={setTestCasesHost} />
                     </div>
                   }

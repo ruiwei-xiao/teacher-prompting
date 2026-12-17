@@ -107,7 +107,8 @@ export default function AppSettingsDialog({
           name: appName,
           genaiModel: selectedModel,
           variability,
-          assistedAuthoringMode,
+          // Testing is always on; the on/off switch was removed.
+          assistedAuthoringMode: true,
         }),
       });
 
@@ -168,69 +169,6 @@ export default function AppSettingsDialog({
               placeholder="Enter app name"
               disabled={loading || saving}
             />
-          </div>
-
-          <div>
-            <div className="text-sm font-medium text-slate-700 dark:text-zinc-300">
-              Assisted Authoring Mode
-            </div>
-            <div
-              className="mt-2 flex items-center gap-0.5 rounded-xl border border-slate-200/90 bg-slate-100/80 p-1 dark:border-zinc-700 dark:bg-zinc-950/60"
-              role="group"
-              aria-label="Assisted Authoring Mode"
-            >
-              <button
-                type="button"
-                onClick={() => setAssistedAuthoringMode(true)}
-                disabled={loading || saving}
-                aria-pressed={assistedAuthoringMode}
-                className={[
-                  "flex-1 rounded-[10px] px-3 py-2 text-sm font-medium",
-                  "transition-[color,background-color,box-shadow,transform] duration-150 ease-out",
-                  "active:scale-[0.97]",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40",
-                  "disabled:pointer-events-none disabled:opacity-50",
-                  assistedAuthoringMode
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
-                    : "text-slate-500 hover:text-slate-800 dark:text-zinc-500 dark:hover:text-zinc-200",
-                ].join(" ")}
-              >
-                On
-              </button>
-              <button
-                type="button"
-                onClick={() => setAssistedAuthoringMode(false)}
-                disabled={loading || saving}
-                aria-pressed={!assistedAuthoringMode}
-                className={[
-                  "flex-1 rounded-[10px] px-3 py-2 text-sm font-medium",
-                  "transition-[color,background-color,box-shadow,transform] duration-150 ease-out",
-                  "active:scale-[0.97]",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40",
-                  "disabled:pointer-events-none disabled:opacity-50",
-                  !assistedAuthoringMode
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-zinc-800 dark:text-zinc-50"
-                    : "text-slate-500 hover:text-slate-800 dark:text-zinc-500 dark:hover:text-zinc-200",
-                ].join(" ")}
-              >
-                Off
-              </button>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-zinc-500">
-              {assistedAuthoringMode ? (
-                <>
-                  Test cases auto-generate, editing AI replies can revise the
-                  prompt, and publish requires every case to pass.
-                </>
-              ) : (
-                <>
-                  Write the Final Prompt yourself — best for training. No auto
-                  test cases or prompt rewrite from edits. Try your bot in the
-                  right-panel chat (Clear to start over). Publish is not gated
-                  on test cases.
-                </>
-              )}
-            </p>
           </div>
 
           <div>
