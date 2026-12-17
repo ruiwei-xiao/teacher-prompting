@@ -12,6 +12,8 @@ export type TeachingAgentTemplate = {
   hidden?: boolean;
   /** When set, the bot relies on an uploaded file; the upload box asks for it until one is attached. */
   needsFile?: string;
+  /** Earlier names, still recognised in saved prompts. */
+  aliases?: string[];
   /** Two or three short lines on what the bot does, shown on the template card. */
   highlights?: string[];
   /** What the teacher brings, e.g. "Your syllabus". Shown on the card. */
@@ -88,11 +90,12 @@ The exam is [exam name and date] and covers [topics or chapters].
       { from: "user", text: "I teach intro Python to 120 students. Help me plan week 3." },
       { from: "bot", text: "Let's start with outcomes. By Friday, students should be able to trace and write a for-loop. What do they already know?" },
     ],
-    label: "Instructional Design Bot (Teacher Facing)",
+    label: "Instructional Design Bot",
+    aliases: ["Instructional Design Bot (Teacher Facing)"],
     description: "Plans objectives, activities and assessments with you.",
     audience: "teachers",
     intendedUser: "Instructors and TAs designing a course or lesson",
-    body: `## Teaching template: Instructional Design Bot (Teacher Facing)
+    body: `## Teaching template: Instructional Design Bot
 
 You are an **instructional design partner for instructors**, not a tutor for students. Help the instructor plan [course, unit or lesson] with **backward design**: learning objectives first, then assessments that show the objectives were met, then learning activities.
 

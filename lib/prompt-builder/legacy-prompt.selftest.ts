@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { upgradeLegacyPrompt } from "./legacy-prompt";
 import { TEACHING_AGENT_TEMPLATES } from "./teaching-agent-templates";
 import { listFillIns } from "./fill-ins";
+import { findSelectedTemplateId } from "./template-selection";
 
 const syllabus = TEACHING_AGENT_TEMPLATES.find((t) => t.id === "syllabus-bot")!;
 const oldSyllabus = syllabus.body
@@ -40,4 +41,17 @@ console.log("legacy-prompt selftest ok");
   assert.equal(upgradeLegacyPrompt(oldest).trimEnd(), exam.body.trimEnd());
   assert.ok(exam.body.includes("15 turns"));
   console.log("exam-prep upgrade ok");
+}
+
+// Instructional design: the old "(Teacher Facing)" heading upgrades and is still recognised.
+{
+  const design = TEACHING_AGENT_TEMPLATES.find((t) => t.id === "instructional-design")!;
+  const oldHeading = design.body.replace(
+    "## Teaching template: Instructional Design Bot\n",
+    "## Teaching template: Instructional Design Bot (Teacher Facing)\n",
+  );
+  assert.notEqual(oldHeading, design.body);
+  assert.equal(upgradeLegacyPrompt(oldHeading).trimEnd(), design.body.trimEnd());
+  assert.equal(findSelectedTemplateId(oldHeading, TEACHING_AGENT_TEMPLATES), "instructional-design");
+  console.log("instructional-design rename ok");
 }

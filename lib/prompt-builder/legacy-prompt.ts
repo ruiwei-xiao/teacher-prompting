@@ -44,6 +44,10 @@ const FILL_IN_EDITS: Record<string, [string, string][]> = {
       "Help the instructor plan a lesson, unit or course with",
       "Help the instructor plan [course, unit or lesson] with",
     ],
+    [
+      "## Teaching template: Instructional Design Bot (Teacher Facing)\n",
+      "## Teaching template: Instructional Design Bot\n",
+    ],
   ],
   "music-staff": [
     ["You are a **music staff coach**. Use", "You are a **music staff coach** for [students' level, e.g. beginner piano]. Use"],

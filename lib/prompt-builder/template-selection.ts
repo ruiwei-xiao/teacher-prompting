@@ -20,7 +20,11 @@ export function findSelectedTemplateId(
   const at = prompt.indexOf(HEADING);
   if (at === -1) return null;
   const label = headingLabel(prompt, at);
-  return templates.find((t) => t.label === label)?.id ?? null;
+  return templates.find((t) => matchesLabel(t, label))?.id ?? null;
+}
+
+function matchesLabel(t: TeachingAgentTemplate, label: string): boolean {
+  return t.label === label || Boolean(t.aliases?.includes(label));
 }
 
 type Block = { start: number; end: number };
@@ -39,7 +43,7 @@ function templateBlocks(
     const at = prompt.indexOf(HEADING, from);
     if (at === -1) break;
     const label = headingLabel(prompt, at);
-    const body = templates.find((t) => t.label === label)?.body.trim();
+    const body = templates.find((t) => matchesLabel(t, label))?.body.trim();
     let end: number;
     if (body && prompt.startsWith(body, at)) {
       end = at + body.length;
