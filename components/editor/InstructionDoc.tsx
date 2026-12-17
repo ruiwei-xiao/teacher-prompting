@@ -1166,65 +1166,39 @@ export default function InstructionDoc({
               </span>
             </div>
           ) : null}
-          <div role="radiogroup" aria-label="Teaching template" className="grid gap-3 sm:grid-cols-2">
-            <BlankTemplateCard
+          <div
+            role="radiogroup"
+            aria-label="Teaching template"
+            className="grid grid-cols-[repeat(auto-fill,minmax(136px,1fr))] gap-x-4 gap-y-5"
+          >
+            <TemplateTile
+              index={0}
               chosen={!selectedTemplateId}
               onChoose={() => chooseTemplate(null)}
-            />
-            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t, cardIndex) => {
-              const chosen = t.id === selectedTemplateId;
-              return (
-                <div
-                  key={t.id}
-                  style={{ '--i': cardIndex + 1 } as CSSProperties}
-                  className={[
-                    'anim-stagger lift group relative flex flex-col overflow-hidden rounded-xl border bg-white dark:bg-zinc-900',
-                    chosen
-                      ? 'border-sky-600 ring-1 ring-sky-600 dark:border-sky-500 dark:ring-sky-500'
-                      : 'border-slate-200 hover:border-slate-400 dark:border-zinc-700 dark:hover:border-zinc-500',
-                  ].join(' ')}
-                >
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={chosen}
-                    onClick={() => chooseTemplate(t)}
-                    className="flex flex-1 flex-col text-left"
-                  >
-                    <TemplateThumbnail template={t} />
-                    <span className="flex flex-1 flex-col p-4">
-                      <span className="flex items-start justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
-                          {t.label} <AudienceBadge audience={t.audience} />
-                        </span>
-                        <span
-                          aria-hidden
-                          className={[
-                            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-200',
-                            chosen
-                              ? 'border-sky-600 bg-sky-600'
-                              : 'border-slate-300 bg-white dark:border-zinc-600 dark:bg-zinc-900',
-                          ].join(' ')}
-                        >
-                          {chosen && <span className="anim-dot h-1.5 w-1.5 rounded-full bg-white" />}
-                        </span>
-                      </span>
-                      <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
-                        {t.description}
-                      </span>
-                      <IntendedUser intendedUser={t.intendedUser} />
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewTemplate(t)}
-                    className="absolute right-2 top-2 translate-y-0.5 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-slate-700 opacity-0 shadow-sm backdrop-blur transition duration-200 hover:bg-slate-50 focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-200"
-                  >
-                    Preview
-                  </button>
-                </div>
-              );
-            })}
+              title="Start from blank"
+              subtitle="No template"
+              description="No template. Write your own prompt from the basic outline in step 2."
+            >
+              <span className="flex h-full items-center justify-center bg-white dark:bg-zinc-900">
+                <svg viewBox="0 0 40 40" className="h-10 w-10 transition-transform duration-300 ease-[var(--ease-out)] group-hover:rotate-90" aria-hidden>
+                  <path d="M20 8v24M8 20h24" stroke="#0284c7" strokeWidth="3.5" strokeLinecap="round" />
+                </svg>
+              </span>
+            </TemplateTile>
+            {VISIBLE_TEACHING_AGENT_TEMPLATES.map((t, cardIndex) => (
+              <TemplateTile
+                key={t.id}
+                index={cardIndex + 1}
+                chosen={t.id === selectedTemplateId}
+                onChoose={() => chooseTemplate(t)}
+                onPreview={() => setPreviewTemplate(t)}
+                title={t.label}
+                subtitle={t.audience === 'teachers' ? 'Teacher-facing' : 'Student-facing'}
+                description={`${t.description} Intended user: ${t.intendedUser}`}
+              >
+                <TemplateThumbnail template={t} />
+              </TemplateTile>
+            ))}
           </div>
         </div>
       )}
@@ -1459,49 +1433,70 @@ function ReferencePanel({
   );
 }
 
-function BlankTemplateCard({ chosen, onChoose }: { chosen: boolean; onChoose: () => void }) {
+/** A portrait template tile with its name underneath, like a document template gallery. */
+function TemplateTile({
+  index,
+  chosen,
+  onChoose,
+  onPreview,
+  title,
+  subtitle,
+  description,
+  children,
+}: {
+  index: number;
+  chosen: boolean;
+  onChoose: () => void;
+  onPreview?: () => void;
+  title: string;
+  subtitle: string;
+  description: string;
+  children: ReactNode;
+}) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={chosen}
-      onClick={onChoose}
-      style={{ '--i': 0 } as CSSProperties}
-      className={[
-        'anim-stagger lift flex flex-col overflow-hidden rounded-xl border bg-white text-left dark:bg-zinc-900',
-        chosen
-          ? 'border-sky-600 ring-1 ring-sky-600 dark:border-sky-500 dark:ring-sky-500'
-          : 'border-slate-200 hover:border-slate-400 dark:border-zinc-700 dark:hover:border-zinc-500',
-      ].join(' ')}
-    >
-      <span
-        aria-hidden
-        className="flex h-40 items-center justify-center border-b border-slate-200 bg-slate-100 dark:border-zinc-800 dark:bg-zinc-800"
-      >
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-dashed border-slate-300 text-2xl font-light text-slate-400 dark:border-zinc-600 dark:text-zinc-500">
-          +
-        </span>
-      </span>
-      <span className="flex flex-1 flex-col p-4">
-        <span className="flex items-start justify-between gap-2">
-          <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">Start from blank</span>
+    <div style={{ '--i': index } as CSSProperties} className="anim-stagger group flex flex-col">
+      <div className="relative">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={chosen}
+          aria-label={`${title}, ${subtitle}`}
+          title={description}
+          onClick={onChoose}
+          className={[
+            'lift relative block aspect-[3/4] w-full overflow-hidden rounded-lg border bg-white text-left dark:bg-zinc-900',
+            chosen
+              ? 'border-sky-600 ring-2 ring-sky-600/80 dark:border-sky-500 dark:ring-sky-500/80'
+              : 'border-slate-200 group-hover:border-slate-300 dark:border-zinc-700 dark:group-hover:border-zinc-600',
+          ].join(' ')}
+        >
+          {children}
+        </button>
+        {chosen && (
           <span
             aria-hidden
-            className={[
-              'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-200',
-              chosen
-                ? 'border-sky-600 bg-sky-600'
-                : 'border-slate-300 bg-white dark:border-zinc-600 dark:bg-zinc-900',
-            ].join(' ')}
+            className="anim-dot pointer-events-none absolute -right-2 -top-2 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-sky-600 text-white shadow-sm ring-2 ring-white dark:ring-zinc-950"
           >
-            {chosen && <span className="anim-dot h-1.5 w-1.5 rounded-full bg-white" />}
+            <svg viewBox="0 0 12 12" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <path d="M2.5 6.5l2.2 2.2L9.5 3.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </span>
-        </span>
-        <span className="mt-1 text-xs leading-snug text-slate-500 dark:text-zinc-400">
-          No template. Write your own prompt from the basic outline in step 2.
-        </span>
-      </span>
-    </button>
+        )}
+        {onPreview && (
+          <button
+            type="button"
+            onClick={onPreview}
+            className="absolute inset-x-3 bottom-3 translate-y-1 rounded-md border border-slate-200 bg-white/95 py-1 text-[11px] font-medium text-slate-700 opacity-0 shadow-sm backdrop-blur transition duration-200 hover:bg-white focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-200"
+          >
+            Preview
+          </button>
+        )}
+      </div>
+      <button type="button" tabIndex={-1} aria-hidden onClick={onChoose} className="mt-2.5 text-left">
+        <span className="block text-sm font-medium leading-snug text-slate-900 dark:text-zinc-50">{title}</span>
+        <span className="mt-0.5 block text-xs text-slate-500 dark:text-zinc-400">{subtitle}</span>
+      </button>
+    </div>
   );
 }
 
@@ -1569,30 +1564,53 @@ function StepNav({
   );
 }
 
-/** A short sample conversation, so each card shows what the bot feels like. */
+/** Soft paper tint for each template's sample chat; user bubbles stay light blue. */
+const TEMPLATE_TINTS: Record<string, string> = {
+  'syllabus-bot': 'bg-amber-50 dark:bg-amber-950/30',
+  'exam-prep': 'bg-rose-50 dark:bg-rose-950/30',
+  'instructional-design': 'bg-emerald-50 dark:bg-emerald-950/30',
+  'music-staff': 'bg-violet-50 dark:bg-violet-950/30',
+  'dyslexia-support': 'bg-orange-50 dark:bg-orange-950/30',
+  'virtual-lab': 'bg-teal-50 dark:bg-teal-950/30',
+  'function-graph': 'bg-indigo-50 dark:bg-indigo-950/30',
+  'spacing-testing': 'bg-lime-50 dark:bg-lime-950/30',
+  'code-tracing': 'bg-stone-100 dark:bg-stone-900/40',
+};
+const TEMPLATE_TINT_FADE: Record<string, string> = {
+  'syllabus-bot': 'from-amber-50 dark:from-amber-950/30',
+  'exam-prep': 'from-rose-50 dark:from-rose-950/30',
+  'instructional-design': 'from-emerald-50 dark:from-emerald-950/30',
+  'music-staff': 'from-violet-50 dark:from-violet-950/30',
+  'dyslexia-support': 'from-orange-50 dark:from-orange-950/30',
+  'virtual-lab': 'from-teal-50 dark:from-teal-950/30',
+  'function-graph': 'from-indigo-50 dark:from-indigo-950/30',
+  'spacing-testing': 'from-lime-50 dark:from-lime-950/30',
+  'code-tracing': 'from-stone-100 dark:from-stone-900/40',
+};
+
+/** A short sample conversation, so each tile shows what the bot feels like. */
 function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
   const chat = template.sampleChat ?? [];
+  const tint = TEMPLATE_TINTS[template.id] ?? 'bg-slate-100 dark:bg-zinc-800';
+  const fade = TEMPLATE_TINT_FADE[template.id] ?? 'from-slate-100 dark:from-zinc-800';
   return (
-    <span
-      aria-hidden
-      className="relative block h-40 overflow-hidden border-b border-slate-200 bg-slate-100 px-3 pt-3 dark:border-zinc-800 dark:bg-zinc-800"
-    >
+    <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3', tint].join(' ')}>
       <span className="flex flex-col gap-1.5">
         {chat.map((turn, index) => (
           <span
             key={index}
             className={[
-              'max-w-[85%] rounded-lg px-2.5 py-1.5 text-[11px] leading-snug',
+              'max-w-[88%] rounded-lg px-2 py-1.5 text-[9.5px] leading-[1.35]',
               turn.from === 'user'
-                ? 'self-end rounded-br-sm border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/40 dark:text-zinc-100'
-                : 'self-start rounded-bl-sm border border-slate-200 bg-white text-slate-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200',
+                ? 'self-end rounded-br-sm border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/60 dark:text-zinc-100'
+                : 'self-start rounded-bl-sm border border-black/5 bg-white text-slate-700 shadow-[0_1px_1px_rgba(15,23,42,0.04)] dark:border-white/5 dark:bg-zinc-900 dark:text-zinc-200',
             ].join(' ')}
           >
             {turn.text}
           </span>
         ))}
       </span>
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-slate-100 to-transparent dark:from-zinc-800" />
+      <span className={['pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent', fade].join(' ')} />
     </span>
   );
 }
