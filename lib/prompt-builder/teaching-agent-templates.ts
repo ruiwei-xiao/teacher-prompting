@@ -12,7 +12,11 @@ export type TeachingAgentTemplate = {
   hidden?: boolean;
   /** When set, the bot relies on an uploaded file; the upload box asks for it until one is attached. */
   needsFile?: string;
-  /** A short made-up exchange shown on the template card. */
+  /** Two or three short lines on what the bot does, shown on the template card. */
+  highlights?: string[];
+  /** What the teacher brings, e.g. "Your syllabus". Shown on the card. */
+  youAdd?: string;
+  /** A short made-up exchange shown in the template preview. */
   sampleChat?: { from: "user" | "bot"; text: string }[];
   /** Markdown block inserted at the cursor in the system prompt. Wording aligns with visualization detection in the editor preview. */
   body: string;
@@ -25,6 +29,8 @@ export type TeachingAgentTemplate = {
 export const TEACHING_AGENT_TEMPLATES: TeachingAgentTemplate[] = [
   {
     id: "syllabus-bot",
+    highlights: ["Answers from your syllabus only", "Points to the section it used", "Says when it doesn't know"],
+    youAdd: "Your syllabus",
     needsFile: "Upload your syllabus. The bot answers only from it.",
     sampleChat: [
       { from: "user", text: "When is the midterm, and how much is it worth?" },
@@ -48,6 +54,8 @@ You are a **syllabus bot** for [course code and name]. Answer students' question
   },
   {
     id: "exam-prep",
+    highlights: ["One practice question at a time", "Hints before full answers", "Ends with what to review"],
+    youAdd: "Exam topics or past questions",
     needsFile: "Upload the exam scope, past questions or course notes.",
     sampleChat: [
       { from: "bot", text: "Which exam are you preparing for, and which topic feels weakest?" },
@@ -74,6 +82,8 @@ The exam is [exam name and date] and covers [topics or chapters].
   },
   {
     id: "instructional-design",
+    highlights: ["Starts from learning objectives", "Suggests activities and assessments", "Drafts outlines and rubrics"],
+    youAdd: "Your course details",
     sampleChat: [
       { from: "user", text: "I teach intro Python to 120 students. Help me plan week 3." },
       { from: "bot", text: "Let's start with outcomes. By Friday, students should be able to trace and write a for-loop. What do they already know?" },
@@ -139,6 +149,7 @@ Act as a **code tracing coach**. When the learner pastes code, walk them through
   },
   {
     id: "music-staff",
+    highlights: ["Reads notes on the staff", "One pattern at a time", "Steps to try at the keys"],
     sampleChat: [
       { from: "user", text: "Which note sits on the middle line?" },
       { from: "bot", text: "In treble clef it's B. Now count up one step: which note comes next?" },
@@ -159,6 +170,7 @@ You are a **music staff coach** for [students' level, e.g. beginner piano]. Use 
   },
   {
     id: "dyslexia-support",
+    highlights: ["Short, clearly structured replies", "Breaks long text into chunks", "Gentle understanding checks"],
     sampleChat: [
       { from: "user", text: "This paragraph is too long for me." },
       { from: "bot", text: "Let's chunk it. Part 1 of 3: Plants need light to make food. In your own words, why do they need light?" },

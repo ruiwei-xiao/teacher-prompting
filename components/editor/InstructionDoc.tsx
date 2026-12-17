@@ -1637,41 +1637,116 @@ const TEMPLATE_TINTS: Record<string, string> = {
   'spacing-testing': 'bg-lime-50 dark:bg-lime-950/30',
   'code-tracing': 'bg-stone-100 dark:bg-stone-900/40',
 };
-const TEMPLATE_TINT_FADE: Record<string, string> = {
-  'syllabus-bot': 'from-amber-50 dark:from-amber-950/30',
-  'exam-prep': 'from-rose-50 dark:from-rose-950/30',
-  'instructional-design': 'from-emerald-50 dark:from-emerald-950/30',
-  'music-staff': 'from-violet-50 dark:from-violet-950/30',
-  'dyslexia-support': 'from-orange-50 dark:from-orange-950/30',
-  'virtual-lab': 'from-teal-50 dark:from-teal-950/30',
-  'function-graph': 'from-indigo-50 dark:from-indigo-950/30',
-  'spacing-testing': 'from-lime-50 dark:from-lime-950/30',
-  'code-tracing': 'from-stone-100 dark:from-stone-900/40',
+/** A short sample conversation, so each tile shows what the bot feels like. */
+const TEMPLATE_ACCENTS: Record<string, string> = {
+  'syllabus-bot': 'text-amber-700 dark:text-amber-300',
+  'exam-prep': 'text-rose-700 dark:text-rose-300',
+  'instructional-design': 'text-emerald-700 dark:text-emerald-300',
+  'music-staff': 'text-violet-700 dark:text-violet-300',
+  'dyslexia-support': 'text-orange-700 dark:text-orange-300',
 };
 
-/** A short sample conversation, so each tile shows what the bot feels like. */
+function TemplateIcon({ id }: { id: string }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    className: 'h-[18px] w-[18px]',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  switch (id) {
+    case 'syllabus-bot':
+      return (
+        <svg {...common}>
+          <path d="M7 3h7l4 4v14H7z" />
+          <path d="M14 3v4h4M9.5 12h6M9.5 15.5h6" />
+        </svg>
+      );
+    case 'exam-prep':
+      return (
+        <svg {...common}>
+          <path d="M9 3.5h6v3H9z" />
+          <path d="M15 5h3v15.5H6V5h3" />
+          <path d="M9 13l2 2 4-4.5" />
+        </svg>
+      );
+    case 'instructional-design':
+      return (
+        <svg {...common}>
+          <path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z" />
+          <path d="M3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5" />
+        </svg>
+      );
+    case 'music-staff':
+      return (
+        <svg {...common}>
+          <path d="M9 17.5V6l10-2v11.5" />
+          <circle cx="6.75" cy="17.5" r="2.25" />
+          <circle cx="16.75" cy="15.5" r="2.25" />
+        </svg>
+      );
+    case 'dyslexia-support':
+      return (
+        <svg {...common}>
+          <path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z" />
+          <path d="M12 6.5v13" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <path d="M5 6.5h14v10H9l-4 3.5z" />
+        </svg>
+      );
+  }
+}
+
+/** Card face: what the bot does at a glance, and what the teacher brings. */
 function TemplateThumbnail({ template }: { template: TeachingAgentTemplate }) {
-  const chat = template.sampleChat ?? [];
   const tint = TEMPLATE_TINTS[template.id] ?? 'bg-slate-100 dark:bg-zinc-800';
-  const fade = TEMPLATE_TINT_FADE[template.id] ?? 'from-slate-100 dark:from-zinc-800';
+  const accent = TEMPLATE_ACCENTS[template.id] ?? 'text-slate-700 dark:text-zinc-200';
+  const highlights = template.highlights?.length ? template.highlights : [template.description];
   return (
-    <span aria-hidden className={['relative block h-full overflow-hidden px-2.5 pt-3', tint].join(' ')}>
-      <span className="flex flex-col gap-1.5">
-        {chat.map((turn, index) => (
+    <span aria-hidden className={['flex h-full flex-col p-3', tint].join(' ')}>
+      <span
+        className={[
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] ring-1 ring-black/5 dark:bg-zinc-900 dark:ring-white/10',
+          accent,
+        ].join(' ')}
+      >
+        <TemplateIcon id={template.id} />
+      </span>
+      <span className="mt-3 flex flex-col gap-1.5">
+        {highlights.map((line) => (
           <span
-            key={index}
-            className={[
-              'max-w-[88%] rounded-lg px-2 py-1.5 text-[9.5px] leading-[1.35]',
-              turn.from === 'user'
-                ? 'self-end rounded-br-sm border border-sky-200 bg-sky-50 text-slate-800 dark:border-sky-900 dark:bg-sky-950/60 dark:text-zinc-100'
-                : 'self-start rounded-bl-sm border border-black/5 bg-white text-slate-700 shadow-[0_1px_1px_rgba(15,23,42,0.04)] dark:border-white/5 dark:bg-zinc-900 dark:text-zinc-200',
-            ].join(' ')}
+            key={line}
+            className="flex items-start gap-1.5 text-[11px] leading-[1.35] text-slate-700 dark:text-zinc-200"
           >
-            {turn.text}
+            <svg
+              viewBox="0 0 12 12"
+              className={['mt-[2px] h-2.5 w-2.5 shrink-0', accent].join(' ')}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <path d="M2.5 6.5l2.2 2.2L9.5 3.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span>{line}</span>
           </span>
         ))}
       </span>
-      <span className={['pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent', fade].join(' ')} />
+      {template.youAdd && (
+        <span className="mt-auto block rounded-md border border-black/5 bg-white/80 px-2 py-1.5 text-[10.5px] leading-tight text-slate-700 dark:border-white/10 dark:bg-zinc-900/80 dark:text-zinc-200">
+          <span className="block text-[9px] font-semibold uppercase tracking-wide text-slate-400 dark:text-zinc-500">
+            You add
+          </span>
+          <span className="mt-0.5 block">{template.youAdd}</span>
+        </span>
+      )}
     </span>
   );
 }
